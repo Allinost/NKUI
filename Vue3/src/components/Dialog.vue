@@ -123,6 +123,8 @@ function onKeydown(event: KeyboardEvent) {
   // 多层浮层叠加时只有最上层响应 Esc / Tab。
   if (!isTopOverlay(overlayId)) return
   if (event.key === 'Escape') {
+    // 当前弹窗内的下拉选择器展开时，Esc 先交给选择器收起下拉，不关闭弹窗。
+    if (dialogRef.value?.querySelector('.nk-select--open')) return
     if (!props.closeOnEsc) return
     event.stopPropagation()
     onCancel()
@@ -231,8 +233,10 @@ function onMaskClick() {
   box-shadow:
     0 24px 80px color-mix(in srgb, #0f172a 28%, transparent),
     0 8px 24px color-mix(in srgb, #0f172a 18%, transparent);
-  max-width: 90vw;
+  max-width: min(90vw, calc(100vw - 48px));
   max-height: 86vh;
+  max-height: min(86vh, calc(100dvh - 48px));
+  min-width: 0;
   display: flex;
   flex-direction: column;
   outline: none;
@@ -248,15 +252,18 @@ function onMaskClick() {
     justify-content: space-between;
     gap: $nk-spacing-md;
     padding: 18px 24px;
+    flex-shrink: 0;
     border-bottom: 1px solid color-mix(in srgb, $nk-color-neutral-200 75%, transparent);
     background: linear-gradient(180deg, color-mix(in srgb, $nk-color-primary-50 42%, $nk-color-neutral-0), $nk-color-neutral-0);
   }
 
   &__title-text {
+    min-width: 0;
     font-size: $nk-font-size-lg;
     font-weight: $nk-font-weight-semibold;
     color: $nk-color-neutral-900;
     letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
   }
 
   &__close {
@@ -287,21 +294,98 @@ function onMaskClick() {
   &__body {
     padding: 20px 24px;
     overflow-y: auto;
+    overflow-x: hidden;
     overscroll-behavior: contain;
     flex: 1;
+    min-height: 0;
     color: $nk-color-neutral-700;
     font-size: $nk-font-size-base;
     line-height: $nk-line-height-relaxed;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, $nk-color-neutral-400 45%, transparent) transparent;
+
+    &::-webkit-scrollbar { width: 8px; height: 8px; }
+    &::-webkit-scrollbar-track { background: transparent; }
+    &::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, $nk-color-neutral-400 45%, transparent);
+      border-radius: $nk-radius-full;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
   }
 
   &__footer {
     display: flex;
     justify-content: flex-end;
     align-items: center;
+    flex-wrap: wrap;
+    flex-shrink: 0;
     gap: 10px;
     padding: 14px 24px;
     border-top: 1px solid color-mix(in srgb, $nk-color-neutral-200 75%, transparent);
     background: color-mix(in srgb, $nk-color-neutral-50 70%, $nk-color-neutral-0);
+  }
+}
+
+@media (max-width: 640px) {
+  .nk-dialog__overlay {
+    padding: 12px;
+  }
+
+  .nk-dialog {
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    border-radius: 14px;
+
+    &__header {
+      padding: 14px 16px;
+    }
+
+    &__body {
+      padding: 16px;
+      font-size: $nk-font-size-sm + 1px;
+      line-height: 1.65;
+    }
+
+    &__footer {
+      padding: 12px 16px;
+      gap: 8px;
+
+      :deep(.nk-btn) {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+    }
+
+    &__close {
+      width: 28px;
+      height: 28px;
+    }
+  }
+}
+
+@media (max-height: 820px) {
+  .nk-dialog__overlay {
+    padding: 16px;
+  }
+
+  .nk-dialog {
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+
+    &__header {
+      padding: 12px 20px;
+    }
+
+    &__body {
+      padding: 14px 20px;
+      line-height: 1.6;
+    }
+
+    &__footer {
+      padding: 10px 20px;
+    }
   }
 }
 

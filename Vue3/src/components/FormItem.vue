@@ -84,6 +84,10 @@ function onInput() {
     font-size: $nk-font-size-sm;
     color: $nk-color-neutral-700;
     font-weight: $nk-font-weight-medium;
+    line-height: 1.4;
+  }
+
+  &--left &__label {
     line-height: 30px;
   }
 

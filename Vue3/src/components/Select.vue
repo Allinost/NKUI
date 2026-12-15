@@ -2,9 +2,11 @@
   <div
     class="nk-select"
     :class="[`nk-select--${size}`, { 'nk-select--disabled': disabled, 'nk-select--open': isOpen, 'nk-select--error': !!error }]"
-    ref="triggerRef"
+    ref="rootRef"
   >
+    <label v-if="label" class="nk-select__label">{{ label }}</label>
     <div
+      ref="triggerRef"
       class="nk-select__trigger"
       role="combobox"
       aria-haspopup="listbox"
@@ -39,37 +41,40 @@
         <nk-icon name="arrow-left" size="xs" />
       </span>
     </div>
-    <Transition name="nk-select-dropdown">
-      <div
-        v-if="isOpen"
-        :id="listboxId"
-        class="nk-select__dropdown"
-        :class="{ 'nk-select__dropdown--up': placement.up }"
-        :style="dropdownStyle"
-        role="listbox"
-        :aria-multiselectable="multiple || undefined"
-      >
+    <Teleport to="body">
+      <Transition name="nk-select-dropdown">
         <div
-          v-for="(opt, index) in filteredOptions"
-          :key="opt.value"
-          class="nk-select__option"
-          :class="{
-            'nk-select__option--selected': isSelected(opt.value),
-            'nk-select__option--disabled': opt.disabled,
-            'nk-select__option--active': index === activeIndex,
-          }"
-          role="option"
-          :aria-selected="isSelected(opt.value)"
-          :aria-disabled="opt.disabled || undefined"
-          @click="select(opt)"
-          @mouseenter="activeIndex = index"
+          v-if="isOpen"
+          ref="dropdownRef"
+          :id="listboxId"
+          class="nk-select__dropdown"
+          :class="[`nk-select__dropdown--${size}`, { 'nk-select__dropdown--up': placement.up }]"
+          :style="dropdownStyle"
+          role="listbox"
+          :aria-multiselectable="multiple || undefined"
         >
-          <span>{{ opt.label }}</span>
-          <nk-icon v-if="isSelected(opt.value)" name="check" size="sm" color="#2196F3" />
+          <div
+            v-for="(opt, index) in filteredOptions"
+            :key="opt.value"
+            class="nk-select__option"
+            :class="{
+              'nk-select__option--selected': isSelected(opt.value),
+              'nk-select__option--disabled': opt.disabled,
+              'nk-select__option--active': index === activeIndex,
+            }"
+            role="option"
+            :aria-selected="isSelected(opt.value)"
+            :aria-disabled="opt.disabled || undefined"
+            @click="select(opt)"
+            @mouseenter="activeIndex = index"
+          >
+            <span>{{ opt.label }}</span>
+            <nk-icon v-if="isSelected(opt.value)" name="check" size="sm" color="#2196F3" />
+          </div>
+          <div v-if="filteredOptions.length === 0" class="nk-select__empty">无匹配数据</div>
         </div>
-        <div v-if="filteredOptions.length === 0" class="nk-select__empty">无匹配数据</div>
-      </div>
-    </Transition>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
@@ -92,6 +97,7 @@ const props = withDefaults(defineProps<{
   filterable?: boolean
   clearable?: boolean
   placeholder?: string
+  label?: string
   disabled?: boolean
   size?: 'sm' | 'md' | 'lg'
   loading?: boolean
@@ -103,6 +109,7 @@ const props = withDefaults(defineProps<{
   filterable: false,
   clearable: false,
   placeholder: '请选择',
+  label: '',
   disabled: false,
   size: 'md',
   loading: false,
@@ -116,7 +123,9 @@ const emit = defineEmits<{
 
 const isOpen = ref(false)
 const searchText = ref('')
+const rootRef = ref<HTMLElement>()
 const triggerRef = ref<HTMLElement>()
+const dropdownRef = ref<HTMLElement>()
 const activeIndex = ref(-1)
 
 let uid = 0
@@ -144,41 +153,73 @@ const filteredOptions = computed(() => {
 })
 
 const dropdownMaxHeight = 256
+const viewportPadding = 8
+const dropdownGap = 6
 const tick = ref(0)
 
 function recompute() {
   if (isOpen.value) tick.value++
 }
 
-// Flip the dropdown upward when there is not enough space below the trigger,
-// and cap its height to the available space so it is never clipped.
+// 下拉面板 Teleport 到 body 并使用 fixed 定位，避免被弹窗/抽屉的
+// overflow:auto 裁切，同时始终落在视口内（空间不足时向上展开）。
 const placement = computed(() => {
-  if (!isOpen.value || !triggerRef.value) return { up: false, maxHeight: dropdownMaxHeight }
+  if (!isOpen.value || !triggerRef.value) {
+    return { up: false, maxHeight: dropdownMaxHeight, left: viewportPadding, width: 0, top: 0, bottom: 0 }
+  }
   void tick.value
   const rect = triggerRef.value.getBoundingClientRect()
-  const spaceBelow = window.innerHeight - rect.bottom
-  const spaceAbove = rect.top
+  const vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0)
+  const vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0)
+  const spaceBelow = vh - rect.bottom - dropdownGap - viewportPadding
+  const spaceAbove = rect.top - dropdownGap - viewportPadding
   const up = spaceBelow < dropdownMaxHeight && spaceAbove > spaceBelow
-  const maxHeight = Math.max(80, Math.min(dropdownMaxHeight, (up ? spaceAbove : spaceBelow) - 8))
-  return { up, maxHeight }
-})
-
-const dropdownStyle = computed(() => {
-  if (!triggerRef.value || !isOpen.value) return {}
-  const p = placement.value
+  const available = Math.max(0, up ? spaceAbove : spaceBelow)
+  const maxHeight = Math.max(48, Math.min(dropdownMaxHeight, available))
+  const width = Math.min(Math.max(rect.width, 0), Math.max(0, vw - viewportPadding * 2))
+  const left = Math.min(
+    Math.max(rect.left, viewportPadding),
+    Math.max(viewportPadding, vw - width - viewportPadding),
+  )
   return {
-    minWidth: `${triggerRef.value.offsetWidth}px`,
-    maxHeight: `${p.maxHeight}px`,
-    ...(p.up ? { bottom: 'calc(100% + 4px)' } : {}),
+    up,
+    maxHeight,
+    left,
+    width,
+    top: rect.bottom + dropdownGap,
+    bottom: Math.max(viewportPadding, vh - rect.top + dropdownGap),
   }
 })
 
+const dropdownStyle = computed(() => {
+  if (!isOpen.value) return {}
+  const p = placement.value
+  const style: Record<string, string> = {
+    left: `${p.left}px`,
+    width: `${p.width}px`,
+    maxHeight: `${p.maxHeight}px`,
+  }
+  if (p.up) style.bottom = `${p.bottom}px`
+  else style.top = `${p.top}px`
+  return style
+})
+
+function onDocumentKeydown(event: KeyboardEvent) {
+  if (!isOpen.value || event.key !== 'Escape') return
+  event.preventDefault()
+  event.stopPropagation()
+  close()
+}
+
 watch(isOpen, (v) => {
   if (v) {
+    document.addEventListener('keydown', onDocumentKeydown)
     nextTick(() => {
       recompute()
       moveActiveToSelected()
     })
+  } else {
+    document.removeEventListener('keydown', onDocumentKeydown)
   }
 })
 
@@ -199,12 +240,15 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', recompute)
   window.removeEventListener('scroll', recompute, true)
   document.removeEventListener('pointerdown', onDocumentPointerDown)
+  document.removeEventListener('keydown', onDocumentKeydown)
 })
 
 function onDocumentPointerDown(event: PointerEvent) {
   if (!isOpen.value) return
-  const root = triggerRef.value
-  if (root && !root.contains(event.target as Node)) close()
+  const target = event.target as Node | null
+  if (!target) return
+  if (rootRef.value?.contains(target) || dropdownRef.value?.contains(target)) return
+  close()
 }
 
 function open() {
@@ -276,7 +320,7 @@ function onSearch() {
 
 function scrollActiveIntoView() {
   nextTick(() => {
-    const root = triggerRef.value
+    const root = dropdownRef.value
     if (!root || activeIndex.value < 0) return
     const options = root.querySelectorAll<HTMLElement>('.nk-select__option')
     options[activeIndex.value]?.scrollIntoView({ block: 'nearest' })
@@ -335,8 +379,17 @@ $sizes: (
 
 .nk-select {
   position: relative;
-  display: inline-block;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   width: 100%;
+
+  &__label {
+    font-size: $nk-font-size-sm;
+    color: $nk-color-neutral-700;
+    font-weight: $nk-font-weight-medium;
+    line-height: 1.4;
+  }
 
   &--disabled { opacity: $nk-opacity-disabled; pointer-events: none; }
 
@@ -376,7 +429,7 @@ $sizes: (
     border-color: $nk-color-error;
   }
 
-  &__value { flex: 1; color: $nk-color-neutral-900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  &__value { flex: 1; min-width: 0; color: $nk-color-neutral-900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   &__placeholder { color: $nk-color-neutral-400; }
 
   &__clear {
@@ -419,17 +472,18 @@ $sizes: (
   &__arrow {
     display: flex;
     align-items: center;
+    flex-shrink: 0;
     color: $nk-color-neutral-400;
     transition: transform $nk-duration-fast;
     font-size: 10px;
+    transform: rotate(-90deg);
 
-    &--open { transform: rotate(-90deg); }
+    &--open { transform: rotate(90deg); }
   }
 
   &__dropdown {
-    position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
+    position: fixed;
+    box-sizing: border-box;
     background: $nk-color-neutral-0;
     border: 1px solid color-mix(in srgb, $nk-color-neutral-300 60%, transparent);
     border-radius: $nk-radius-lg;
@@ -438,13 +492,18 @@ $sizes: (
       0 4px 12px color-mix(in srgb, #0f172a 8%, transparent);
     max-height: 256px;
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 6px;
-    z-index: $nk-z-dropdown;
-  }
+    z-index: $nk-z-popover;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, $nk-color-neutral-400 45%, transparent) transparent;
 
-  &__dropdown--up {
-    top: auto;
-    bottom: calc(100% + 6px);
+    &::-webkit-scrollbar { width: 6px; height: 6px; }
+    &::-webkit-scrollbar-track { background: transparent; }
+    &::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, $nk-color-neutral-400 45%, transparent);
+      border-radius: $nk-radius-full;
+    }
   }
 
   &__option {
@@ -457,6 +516,8 @@ $sizes: (
     border-radius: $nk-radius-md;
     transition: background $nk-duration-fast, color $nk-duration-fast;
     gap: $nk-spacing-sm;
+
+    > span { min-width: 0; overflow-wrap: anywhere; }
 
     &:hover { background: $nk-color-neutral-100; }
     &--active { background: $nk-color-neutral-100; }
@@ -475,6 +536,10 @@ $sizes: (
     font-size: $nk-font-size-sm;
   }
 }
+
+.nk-select__dropdown--sm .nk-select__option { font-size: $nk-font-size-sm; padding: 7px 10px; }
+.nk-select__dropdown--md .nk-select__option { font-size: $nk-font-size-base; padding: 9px 10px; }
+.nk-select__dropdown--lg .nk-select__option { font-size: $nk-font-size-lg; padding: 10px 12px; }
 
 .nk-select-dropdown-enter-active,
 .nk-select-dropdown-leave-active { transition: opacity 0.16s ease, transform 0.16s ease; }
