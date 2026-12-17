@@ -42,6 +42,7 @@ iOS/*.xcworkspace
 # Node
 Vue3/node_modules/
 Vue3/dist/
+Vue3/dist-lib/
 
 # Miniprogram
 Miniprogram/node_modules/

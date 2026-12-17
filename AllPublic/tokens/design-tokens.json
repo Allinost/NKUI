@@ -1,41 +1,163 @@
 {
   "nkui": {
     "version": "1.0.0-alpha",
-    "description": "NKUI Design Tokens - Single source of truth for all platforms",
+    "description": "NKUI Design Tokens — single source of truth for all platforms. Edit this file, then run `npm run tokens` to regenerate platform artifacts (Vue3 styles are generated and drift-checked).",
 
     "color": {
-      "primary": {
-        "50":   "#E3F2FD",
-        "100":  "#BBDEFB",
-        "200":  "#90CAF9",
-        "300":  "#64B5F6",
-        "400":  "#42A5F5",
-        "500":  "#2196F3",
-        "600":  "#1E88E5",
-        "700":  "#1976D2",
-        "800":  "#1565C0",
-        "900":  "#0D47A1"
+      "light": {
+        "primary": {
+          "50":  "#E3F2FD",
+          "100": "#BBDEFB",
+          "200": "#90CAF9",
+          "300": "#64B5F6",
+          "400": "#42A5F5",
+          "500": "#2196F3",
+          "600": "#1E88E5",
+          "700": "#1976D2",
+          "800": "#1565C0",
+          "900": "#0D47A1"
+        },
+        "neutral": {
+          "0":    "#FFFFFF",
+          "50":   "#FAFAFA",
+          "100":  "#F5F5F5",
+          "200":  "#EEEEEE",
+          "300":  "#E0E0E0",
+          "400":  "#BDBDBD",
+          "500":  "#9E9E9E",
+          "600":  "#757575",
+          "700":  "#616161",
+          "800":  "#424242",
+          "900":  "#212121",
+          "1000": "#000000"
+        },
+        "accent": {
+          "base":     "#701e5f",
+          "light":    "#8b2b7a",
+          "dark":     "#551a47",
+          "gradient": "linear-gradient(135deg, #8b2b7a, #551a47)"
+        },
+        "semantic": {
+          "success": "#4CAF50",
+          "warning": "#FF9800",
+          "error":   "#F44336",
+          "info":    "#2196F3"
+        },
+        "on": {
+          "primary": "#FFFFFF",
+          "success": "#FFFFFF",
+          "warning": "#FFFFFF",
+          "error":   "#FFFFFF",
+          "info":    "#FFFFFF",
+          "accent":  "#FFFFFF",
+          "neutral": "#FFFFFF"
+        },
+        "fill": {
+          "primary": "ref:primary.500",
+          "accent":  "ref:accent.base",
+          "success": "ref:semantic.success",
+          "warning": "ref:semantic.warning",
+          "danger":  "ref:semantic.error",
+          "info":    "ref:semantic.info",
+          "neutral": "ref:neutral.800"
+        },
+        "controlThumb": "#FFFFFF",
+        "tooltip": {
+          "bg":     "#212121",
+          "color":  "#FFFFFF",
+          "border": "transparent"
+        },
+        "scrollbar": {
+          "track":      "transparent",
+          "thumb":      "rgba(100, 116, 139, 0.32)",
+          "thumbHover": "rgba(100, 116, 139, 0.58)"
+        },
+        "glass": {
+          "bg":     "rgba(255, 255, 255, 0.78)",
+          "border": "rgba(148, 163, 184, 0.28)"
+        },
+        "toast": {
+          "bgRgb": "0, 0, 0",
+          "text":  "#FFFFFF"
+        }
       },
-      "neutral": {
-        "0":    "#FFFFFF",
-        "50":   "#FAFAFA",
-        "100":  "#F5F5F5",
-        "200":  "#EEEEEE",
-        "300":  "#E0E0E0",
-        "400":  "#BDBDBD",
-        "500":  "#9E9E9E",
-        "600":  "#757575",
-        "700":  "#616161",
-        "800":  "#424242",
-        "900":  "#212121",
-        "1000": "#000000"
-      },
-      "accent": { "500": "#701e5f", "600": "#551a47" },
-      "accent-light": "#8b2b7a",
-      "success": { "500": "#4CAF50", "600": "#43A047" },
-      "warning": { "500": "#FF9800", "600": "#FB8C00" },
-      "error":   { "500": "#F44336", "600": "#E53935" },
-      "info":    { "500": "#2196F3", "600": "#1E88E5" }
+
+      "dark": {
+        "primary": {
+          "50":  "#172554",
+          "100": "#1E3A8A",
+          "200": "#1E40AF",
+          "300": "#1D4ED8",
+          "400": "#3B82F6",
+          "500": "#60A5FA",
+          "600": "#7DB8FA",
+          "700": "#A7CBFB",
+          "800": "#C7DFFC",
+          "900": "#E3F0FE"
+        },
+        "neutral": {
+          "0":    "#121212",
+          "50":   "#1A1A1A",
+          "100":  "#202020",
+          "200":  "#2E2E2E",
+          "300":  "#3D3D3D",
+          "400":  "#737373",
+          "500":  "#909090",
+          "600":  "#A8A8A8",
+          "700":  "#BFBFBF",
+          "800":  "#D6D6D6",
+          "900":  "#EBEBEB",
+          "1000": "#FFFFFF"
+        },
+        "accent": {
+          "base":     "#C084B6",
+          "light":    "#D6A4CB",
+          "dark":     "#8B2B7A",
+          "gradient": "linear-gradient(135deg, #A84B94, #8B2B7A)"
+        },
+        "semantic": {
+          "success": "#4ADE80",
+          "warning": "#FBBF24",
+          "error":   "#F87171",
+          "info":    "#38BDF8"
+        },
+        "on": {
+          "primary": "#FFFFFF",
+          "success": "#FFFFFF",
+          "warning": "#FFFFFF",
+          "error":   "#FFFFFF",
+          "info":    "#FFFFFF",
+          "accent":  "#FFFFFF",
+          "neutral": "#FFFFFF"
+        },
+        "fill": {
+          "primary": "#2563EB",
+          "accent":  "#7A2569",
+          "success": "#15803D",
+          "warning": "#B45309",
+          "danger":  "#DC2626",
+          "info":    "#0369A1",
+          "neutral": "#3F3F46"
+        },
+        "controlThumb": "#FFFFFF",
+        "tooltip": {
+          "bg":     "#26262B",
+          "color":  "#F4F4F5",
+          "border": "rgba(148, 163, 184, 0.24)"
+        },
+        "scrollbar": {
+          "thumb":      "rgba(148, 163, 184, 0.34)",
+          "thumbHover": "rgba(186, 200, 220, 0.62)"
+        },
+        "glass": {
+          "bg":     "rgba(18, 18, 18, 0.78)",
+          "border": "rgba(148, 163, 184, 0.22)"
+        },
+        "toast": {
+          "bgRgb": "255, 255, 255",
+          "text":  "#212121"
+        }
+      }
     },
 
     "font": {
@@ -55,9 +177,9 @@
       },
       "weight": {
         "regular": 400,
-        "medium":  500,
+        "medium": 500,
         "semibold": 600,
-        "bold":    700
+        "bold": 700
       },
       "lineHeight": {
         "tight":   1.2,
@@ -67,47 +189,62 @@
     },
 
     "spacing": {
-      "xs":    "4px",
-      "sm":    "8px",
-      "md":    "12px",
-      "lg":    "16px",
-      "xl":    "24px",
-      "2xl":   "32px",
-      "3xl":   "48px"
+      "xs":   "4px",
+      "sm":   "8px",
+      "md":   "12px",
+      "lg":   "16px",
+      "xl":   "24px",
+      "2xl":  "32px",
+      "3xl":  "48px"
     },
 
     "radius": {
-      "none":   "0",
-      "sm":     "4px",
-      "md":     "8px",
-      "lg":     "12px",
-      "xl":     "16px",
-      "full":   "9999px"
+      "none": "0px",
+      "sm":   "4px",
+      "md":   "8px",
+      "lg":   "12px",
+      "xl":   "16px",
+      "full": "9999px"
+    },
+
+    "blur": {
+      "sm": "4px",
+      "md": "8px",
+      "lg": "16px"
     },
 
     "shadow": {
-      "sm":   "0 1px 2px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.1)",
-      "md":   "0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06)",
-      "lg":   "0 10px 15px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05)",
-      "xl":   "0 20px 25px rgba(0,0,0,0.1), 0 10px 10px rgba(0,0,0,0.04)"
+      "light": {
+        "sm": "0 1px 2px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.1)",
+        "md": "0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06)",
+        "lg": "0 10px 15px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05)",
+        "xl": "0 20px 25px rgba(0,0,0,0.1), 0 10px 10px rgba(0,0,0,0.04)"
+      },
+      "dark": {
+        "sm": "0 1px 3px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.6)",
+        "md": "0 4px 8px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.4)",
+        "lg": "0 10px 20px rgba(0,0,0,0.6), 0 4px 8px rgba(0,0,0,0.5)",
+        "xl": "0 20px 30px rgba(0,0,0,0.7), 0 10px 15px rgba(0,0,0,0.5)"
+      }
     },
 
     "breakpoint": {
-      "sm":   "640px",
-      "md":   "768px",
-      "lg":   "1024px",
-      "xl":   "1280px",
-      "2xl":  "1536px"
+      "xs":  "480px",
+      "sm":  "640px",
+      "md":  "768px",
+      "lg":  "1024px",
+      "xl":  "1280px",
+      "2xl": "1536px"
     },
 
     "zIndex": {
-      "dropdown":  1000,
-      "sticky":    1020,
-      "fixed":     1030,
-      "modal":     1040,
-      "popover":   1050,
-      "tooltip":   1060,
-      "toast":     1070
+      "dropdown": 1000,
+      "sticky":   1020,
+      "fixed":    1030,
+      "modal":    1040,
+      "popover":  1050,
+      "tooltip":  1060,
+      "toast":    1070
     },
 
     "opacity": {
@@ -118,9 +255,9 @@
     },
 
     "duration": {
-      "fast":    "150ms",
-      "normal":  "250ms",
-      "slow":    "400ms"
+      "fast":   "150ms",
+      "normal": "250ms",
+      "slow":   "400ms"
     },
 
     "easing": {

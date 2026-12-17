@@ -10,22 +10,53 @@ NKUI 的设计体系遵循"实用、一致、高效"三大原则：
 
 ## Design Token
 
-所有 Token 以 JSON 格式维护在 `AllPublic/tokens/design-tokens.json`，作为单一事实来源。
+所有 Token 以 JSON 格式维护在 `AllPublic/tokens/design-tokens.json`，作为单一事实来源。Token 分为 `color.light` / `color.dark` 两套语义以及排版、间距、圆角、模糊、阴影、断点、层级、动效等分组。
+
+```bash
+# 修改 JSON 后重新生成 Vue3 样式产物
+npm run tokens
+
+# CI 中校验生成文件是否与 JSON 同步
+npm run tokens:check
+```
+
+Vue3 生成产物：
+
+- `Vue3/src/styles/_theme.css` — 运行时 CSS 变量（浅色 `:root` + 深色 `.dark, [data-theme="dark"]`）
+- `Vue3/src/styles/_tokens.scss` — SCSS 变量别名（全部映射到 CSS 变量，支持运行时换肤）
 
 ### 色彩
 
-| Token | 值 | 用途 |
-|-------|-----|------|
-| `$nk-color-primary-500` | `#2196F3` | 主色 |
-| `$nk-color-accent` | `#701e5f` | 品牌强调色 |
-| `$nk-color-accent-gradient` | `#8b2b7a → #551a47` | 品牌渐变 |
-| `$nk-color-success` | `#4CAF50` | 成功色 |
-| `$nk-color-warning` | `#FF9800` | 警告色 |
-| `$nk-color-error` | `#F44336` | 错误色 |
-| `$nk-color-neutral-0` | `#FFFFFF` | 白色背景 |
-| `$nk-color-neutral-900` | `#212121` | 主要文字 |
+| Token | 浅色值 | 深色值 | 用途 |
+|-------|--------|--------|------|
+| `$nk-color-primary-500` | `#2196F3` | `#60A5FA` | 强调主色（文字 / 图标 / 边框） |
+| `$nk-color-primary-50 ~ 900` | Material 浅色色阶 | 深色反向色阶 | 主色梯度 |
+| `$nk-color-accent` | `#701e5f` | `#C084B6` | 品牌强调色（文字 / 图标） |
+| `$nk-color-accent-gradient` | `#8b2b7a → #551a47` | `#A84B94 → #8B2B7A` | 品牌渐变 |
+| `$nk-color-success` | `#4CAF50` | `#4ADE80` | 成功色（强调） |
+| `$nk-color-warning` | `#FF9800` | `#FBBF24` | 警告色（强调） |
+| `$nk-color-error` | `#F44336` | `#F87171` | 错误色（强调） |
+| `$nk-color-info` | `#2196F3` | `#38BDF8` | 信息色（强调） |
+| `$nk-color-neutral-0` | `#FFFFFF` | `#121212` | 最底层背景 |
+| `$nk-color-neutral-900` | `#212121` | `#EBEBEB` | 主要文字 |
 
-主色采用 Material Design 的 50–900 色阶体系，中性色同理。
+#### 实心填充与前景色
+
+组件中的实心按钮、标签、徽标、头像、开关轨道、进度条等使用 `--nk-fill-*`，避免用强调色直接做大面积背景：
+
+| Token | 浅色 | 深色 | 说明 |
+|-------|------|------|------|
+| `$nk-fill-primary` | `var(--nk-color-primary-500)` | `#2563EB` | 主色实心填充 |
+| `$nk-fill-accent` | `var(--nk-color-accent)` | `#7A2569` | 品牌色实心填充 |
+| `$nk-fill-success` | `var(--nk-color-success)` | `#15803D` | 成功实心填充 |
+| `$nk-fill-warning` | `var(--nk-color-warning)` | `#B45309` | 警告实心填充 |
+| `$nk-fill-danger` | `var(--nk-color-error)` | `#DC2626` | 危险实心填充 |
+| `$nk-fill-info` | `var(--nk-color-info)` | `#0369A1` | 信息实心填充 |
+| `$nk-fill-neutral` | `var(--nk-color-neutral-800)` | `#3F3F46` | 中性实心填充 |
+
+每个填充 token 搭配 `--nk-color-on-primary / success / warning / error / info / accent / neutral` 前景色；深色模式下统一使用白色前景，自定义主题则由 `useTheme.ts` 按对比度自动推导。
+
+`$nk-fill-primary` / `$nk-fill-accent` 在运行时可能是 `linear-gradient(...)`，因此实心背景应直接使用 `background: $nk-fill-primary`，不要再用 `color-mix()` 二次混色。
 
 ### 字体
 
@@ -51,34 +82,25 @@ NKUI 的设计体系遵循"实用、一致、高效"三大原则：
 
 基础单位 `4px`，所有间距均为其倍数。
 
-### 圆角
+### 圆角 / 模糊 / 阴影
 
-| Token | 值 |
-|-------|-----|
-| `$nk-radius-sm` | `4px` |
-| `$nk-radius-md` | `8px` |
-| `$nk-radius-lg` | `12px` |
-| `$nk-radius-xl` | `16px` |
-| `$nk-radius-full` | `9999px` |
-
-### 阴影
-
-| Token | 值 |
-|-------|-----|
-| `$nk-shadow-sm` | `0 1px 2px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.1)` |
-| `$nk-shadow-md` | `0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06)` |
-| `$nk-shadow-lg` | `0 10px 15px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05)` |
-| `$nk-shadow-xl` | `0 20px 25px rgba(0,0,0,0.1), 0 10px 10px rgba(0,0,0,0.04)` |
+| Token | 默认值 | 运行时定制 |
+|-------|--------|------------|
+| `$nk-radius-sm / md / lg / xl` | `4px / 8px / 12px / 16px` | `--nk-radius-*` 随主题配置缩放 |
+| `$nk-blur-sm / md / lg` | `4px / 8px / 16px` | `--nk-blur-*` 控制毛玻璃强度 |
+| `$nk-shadow-sm / md / lg / xl` | 浅色多层柔和阴影 | 深色使用更强不透明度；`--nk-shadow-*` 可调强度 |
 
 ### 完整变量列表
 
-SCSS 变量文件：`Vue3/src/styles/_tokens.scss`
+- 原始 Token：`AllPublic/tokens/design-tokens.json`
+- Vue3 CSS 变量：`Vue3/src/styles/_theme.css`
+- Vue3 SCSS 变量：`Vue3/src/styles/_tokens.scss`
 
-微信小程序 WXSS 文件：`Miniprogram/styles/tokens.wxss`
+> 微信小程序、Flutter、Kotlin、iOS 的常量文件将按同一 JSON 结构逐步迁移到统一生成流程。
 
 ## 组件规范
 
-详见 [AllDesign/02-Components/](https://github.com/anomalyco/nkui/tree/main/AllDesign/02-Components)，包含 30 个组件的：
+详见 [AllDesign/02-Components](https://github.com/Allinost/NKUI/tree/main/AllDesign/02-Components)，包含 30 个组件的：
 
 - **API 定义** — props、slots、events
 - **视觉规范** — 尺寸、颜色、状态

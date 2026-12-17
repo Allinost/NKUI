@@ -1,0 +1,4 @@
+// NKUI base stylesheet entry for library consumers (`@nkui/vue/style.css`).
+// `_theme.css` is generated from AllPublic/tokens/design-tokens.json.
+@import './_theme.css';
+@import './_reset.scss';

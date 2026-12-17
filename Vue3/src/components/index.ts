@@ -61,9 +61,9 @@ import NkSidebar from './Sidebar.vue'
 import NkNavbar from './Navbar.vue'
 import NkModal from './Modal.vue'
 import NkToast from './Toast.vue'
-import { addIcon } from '../utils/icon-registry'
+import { addIcon, getIcon, hasIcon, listIcons, removeIcon } from '../utils/icon-registry'
 import { NKMessage, showToast } from '../utils/message'
-export type { NkTableColumn } from '../utils/table'
+import type { App, Component } from 'vue'
 
 const icons: Record<string, string> = {
   star: '<svg viewBox="0 0 16 16"><path d="M8 1.5l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.3l-3.8 2 .7-4.3-3.1-3 4.3-.6L8 1.5z"/></svg>',
@@ -106,7 +106,7 @@ const icons: Record<string, string> = {
 }
 Object.entries(icons).forEach(([name, svg]) => addIcon(name, svg))
 
-const components = [
+const components: Component[] = [
   NkButton, NkInput, NkTextarea, NkIcon, NkTag, NkBadge, NkLoading,
   NkSwitch, NkCheckbox, NkRadio,
   NkDivider, NkSpace, NkAvatar, NkCard, NkEmpty, NkSkeleton,
@@ -116,7 +116,7 @@ const components = [
   NkProfileCard, NkLogin, NkRegister, NkProfile, NkList, NkListItem,
   NkTopNav, NkBottomTab, NkCalendar, NkFileUpload, NkImageUpload,
   NkVideoPlayer, NkImageGallery, NkWeather,
-  NkImageCarousel,   NkPdfViewer, NkMarkdownViewer, NkMusicPlayer,
+  NkImageCarousel, NkPdfViewer, NkMarkdownViewer, NkMusicPlayer,
   NkProductCard, NkProductList,
   NkTodoTask, NkTodoTaskList,
   NkTable, NkForm, NkFormItem, NkPageHeader, NkToolbar,
@@ -124,15 +124,13 @@ const components = [
   NkSidebar, NkNavbar, NkModal, NkToast,
 ]
 
-type AppLike = {
-  component: (name: string, component: any) => any
-}
-
-export function install(app: AppLike) {
-  components.forEach(c => {
+export function install(app: App) {
+  components.forEach((component) => {
+    const c = component as Component & { name?: string; __name?: string }
     const name = c.name ?? c.__name
-    if (name) app.component(name, c)
+    if (name) app.component(name, component)
   })
+  return app
 }
 
 export {
@@ -151,5 +149,27 @@ export {
   NkTable, NkForm, NkFormItem, NkPageHeader, NkToolbar,
   NkStatisticCard, NkSteps, NkTimeline, NkCommandPalette, NkThemeCustomizer,
   NkSidebar, NkNavbar, NkModal, NkToast,
-  addIcon, NKMessage, showToast,
+  addIcon, getIcon, hasIcon, listIcons, removeIcon, NKMessage, showToast,
 }
+
+export type { NkTableColumn, NkTableSortOrder } from '../utils/table'
+export type {
+  FormRule,
+  FormRules,
+  FormValidatorResult,
+  FormValidatorReturn,
+  NkFormContext,
+  NkFormItemContext,
+} from '../utils/form'
+export type { MessageFn, MessageOptions, MessageType, ToastPosition } from '../utils/message'
+export type { BottomTabItem } from './BottomTab.vue'
+export type { BreadcrumbItem } from './Breadcrumb.vue'
+export type { CarouselImage } from './ImageCarousel.vue'
+export type { GalleryImage } from './ImageGallery.vue'
+export type { NavbarItem } from './Navbar.vue'
+export type { SelectOption } from './Select.vue'
+export type { SidebarItem } from './Sidebar.vue'
+export type { StepStatus } from './Steps.vue'
+export type { TabItem } from './Tabs.vue'
+export type { TimelineItemType } from './Timeline.vue'
+export type { TopNavItem } from './TopNav.vue'

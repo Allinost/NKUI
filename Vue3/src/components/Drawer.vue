@@ -42,9 +42,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, useSlots, watch } from 'vue'
+import { computed, getCurrentInstance, ref, useSlots } from 'vue'
 import NkIcon from './Icon.vue'
-import { isTopOverlay, popOverlay, pushOverlay } from '../utils/overlay-stack'
+import { useOverlay } from '../composables/useOverlay'
 
 defineOptions({ name: 'NkDrawer' })
 
@@ -91,86 +91,13 @@ const instance = getCurrentInstance()
 const titleId = `nk-drawer-title-${instance ? instance.uid : ++uid}`
 
 const drawerRef = ref<HTMLElement | null>(null)
-let previouslyFocused: HTMLElement | null = null
-const overlayId = Symbol('nk-drawer')
 
-const FOCUSABLE =
-  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
-
-function focusableItems(): HTMLElement[] {
-  const root = drawerRef.value
-  if (!root) return []
-  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-    (el) => el.offsetParent !== null || el === document.activeElement,
-  )
-}
-
-function onKeydown(event: KeyboardEvent) {
-  if (!props.visible) return
-  if (!isTopOverlay(overlayId)) return
-  if (event.key === 'Escape') {
-    if (!props.closeOnEsc) return
-    event.stopPropagation()
-    onClose()
-    return
-  }
-  if (event.key !== 'Tab') return
-  const items = focusableItems()
-  if (!items.length) {
-    event.preventDefault()
-    drawerRef.value?.focus()
-    return
-  }
-  const first = items[0]
-  const last = items[items.length - 1]
-  const active = document.activeElement as HTMLElement | null
-  if (!event.shiftKey && active === last) {
-    event.preventDefault()
-    first.focus()
-  } else if (event.shiftKey && (active === first || !drawerRef.value?.contains(active))) {
-    event.preventDefault()
-    last.focus()
-  }
-}
-
-function activate() {
-  previouslyFocused = document.activeElement as HTMLElement | null
-  pushOverlay(overlayId)
-  nextTick(() => {
-    const root = drawerRef.value
-    if (!root) return
-    const target =
-      root.querySelector<HTMLElement>(`.nk-drawer__body ${FOCUSABLE.split(',').join(', .nk-drawer__body ')}`) ||
-      root.querySelector<HTMLElement>(FOCUSABLE) ||
-      root
-    target.focus({ preventScroll: true })
-  })
-  document.addEventListener('keydown', onKeydown, true)
-}
-
-function deactivate() {
-  popOverlay(overlayId)
-  document.removeEventListener('keydown', onKeydown, true)
-  const target = previouslyFocused
-  previouslyFocused = null
-  nextTick(() => {
-    if (target && typeof target.focus === 'function' && document.contains(target)) {
-      target.focus({ preventScroll: true })
-    }
-  })
-}
-
-watch(
-  () => props.visible,
-  (visible) => {
-    if (visible) activate()
-    else deactivate()
-  },
-  { immediate: true },
-)
-
-onBeforeUnmount(() => {
-  if (props.visible) deactivate()
+useOverlay({
+  visible: () => props.visible,
+  root: drawerRef,
+  onClose,
+  closeOnEsc: () => props.closeOnEsc,
+  preferredFocusArea: '.nk-drawer__body',
 })
 
 function onMaskClick() {

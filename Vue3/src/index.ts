@@ -1,15 +1,11 @@
-export { install, NkButton, NkInput, NkIcon, NkVideoPlayer, NkImageGallery, NkWeather, addIcon } from './components'
-export { NKMessage, showToast } from './utils/message'
-export { NkTable, NkForm, NkFormItem, NkPageHeader, NkToolbar } from './components'
-export type { NkTableColumn } from './utils/table'
-export type { FormRule, FormRules } from './utils/form'
-export {
-  useTheme,
-  defaultThemeConfig,
-  updateThemeConfig,
-  resetThemeConfig,
-  applyThemeConfig,
-  normalizeHex,
-  isDefaultThemeConfig,
-} from './composables/useTheme'
-export type { Theme, ThemeConfig } from './composables/useTheme'
+import { install } from './components'
+
+export * from './components'
+export * from './composables/useTheme'
+export { FOCUSABLE_SELECTOR, useOverlay } from './composables/useOverlay'
+export type { UseOverlayOptions } from './composables/useOverlay'
+
+/** Vue plugin entry: `app.use(NkUI)` registers every NKUI component. */
+export const NkUI = { install }
+
+export default NkUI

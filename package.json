@@ -4,6 +4,16 @@
     "AllDocs",
     "Vue3"
   ],
+  "scripts": {
+    "tokens": "node scripts/sync-tokens.mjs",
+    "tokens:check": "node scripts/sync-tokens.mjs --check",
+    "dev": "npm run dev -w @nkui/vue",
+    "typecheck": "npm run typecheck -w @nkui/vue",
+    "test": "npm run test:unit -w @nkui/vue",
+    "build:lib": "npm run build:lib -w @nkui/vue",
+    "build:docs": "npm run build -w @nkui/docs",
+    "check": "npm run tokens:check && npm run typecheck && npm run test"
+  },
   "dependencies": {
     "marked": "^18.0.5"
   },

@@ -1,10 +1,10 @@
 import { createApp } from 'vue'
 import ToastComp from '../components/Toast.vue'
 
-type MessageType = 'info' | 'success' | 'warning' | 'error' | 'loading' | 'text'
-type ToastPosition = 'top' | 'center' | 'bottom' | 'top-right' | 'bottom-right'
+export type MessageType = 'info' | 'success' | 'warning' | 'error' | 'loading' | 'text'
+export type ToastPosition = 'top' | 'center' | 'bottom' | 'top-right' | 'bottom-right'
 
-interface MessageOptions {
+export interface MessageOptions {
   content: string
   title?: string
   type?: MessageType
@@ -18,7 +18,7 @@ interface MessageOptions {
   onClose?: () => void
 }
 
-type MessageFn = (options: string | MessageOptions) => () => void
+export type MessageFn = (options: string | MessageOptions) => () => void
 
 interface ToastEntry {
   id: number
