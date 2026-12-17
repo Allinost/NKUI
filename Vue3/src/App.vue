@@ -2166,6 +2166,10 @@ onBeforeUnmount(() => {
   }
 }
 
+.nk-sidebar--collapsed .sidebar-profile {
+  justify-content: center;
+}
+
 .sidebar-profile {
   display: flex;
   align-items: center;

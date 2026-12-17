@@ -11,7 +11,7 @@
     :cancel-text="showCancel ? cancelText : ''"
     :confirm-type="resolvedConfirmType"
     :loading="confirmLoading"
-    @update:visible="emit('update:modelValue', $event)"
+    @update:visible="onVisibleUpdate"
     @confirm="onConfirm"
     @cancel="onCancel"
     @close="emit('close')"
@@ -102,6 +102,12 @@ const resolvedConfirmType = computed<'primary' | 'success' | 'warning' | 'danger
   return 'primary'
 })
 
+function onVisibleUpdate(value: boolean) {
+  // 异步确认进行中时，禁止通过遮罩 / 关闭按钮 / 取消按钮关闭弹窗
+  if (internalLoading.value && !value) return
+  emit('update:modelValue', value)
+}
+
 async function onConfirm() {
   if (internalLoading.value) return
   if (props.beforeConfirm) {
@@ -120,6 +126,7 @@ async function onConfirm() {
 }
 
 function onCancel() {
+  if (internalLoading.value) return
   emit('cancel')
 }
 </script>

@@ -197,9 +197,12 @@ function onMobileItemClick(item: NavbarItem) {
 }
 
 function onDocumentPointerDown(event: PointerEvent) {
-  if (!openKey.value) return
+  if (!openKey.value && !mobileOpen.value) return
   const target = event.target as Node | null
-  if (target && rootRef.value && !rootRef.value.contains(target)) openKey.value = null
+  if (target && rootRef.value && !rootRef.value.contains(target)) {
+    openKey.value = null
+    mobileOpen.value = false
+  }
 }
 
 function onDocumentKeydown(event: KeyboardEvent) {
@@ -207,6 +210,10 @@ function onDocumentKeydown(event: KeyboardEvent) {
   if (openKey.value) openKey.value = null
   if (mobileOpen.value) mobileOpen.value = false
 }
+
+watch(mobileOpen, (value) => {
+  if (!value) mobileExpandedKey.value = null
+})
 
 onMounted(() => {
   document.addEventListener('pointerdown', onDocumentPointerDown)
@@ -345,14 +352,14 @@ onBeforeUnmount(() => {
   }
 
   &__chevron {
-    transform: rotate(90deg);
+    transform: rotate(-90deg);
     transition: transform 0.2s ease;
     opacity: 0.65;
   }
 
   &__link--open &__chevron,
   &__mobile-link--open &__chevron {
-    transform: rotate(-90deg);
+    transform: rotate(90deg);
   }
 
   &__badge {

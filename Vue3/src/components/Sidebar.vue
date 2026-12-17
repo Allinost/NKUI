@@ -313,6 +313,10 @@ function toggleCollapsed() {
     gap: 6px;
   }
 
+  &__collapse-icon {
+    transition: transform 0.2s ease;
+  }
+
   &--collapsed &__collapse-icon {
     transform: rotate(180deg);
   }
@@ -484,12 +488,12 @@ function toggleCollapsed() {
   }
 
   &__expand-icon {
-    transform: rotate(90deg);
+    transform: rotate(180deg);
     transition: transform 0.2s ease;
   }
 
   &__expand--open &__expand-icon {
-    transform: rotate(-90deg);
+    transform: rotate(270deg);
   }
 
   &__children {

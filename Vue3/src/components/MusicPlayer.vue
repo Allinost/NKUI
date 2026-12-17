@@ -53,6 +53,7 @@
     <audio
       ref="audioRef"
       :src="src"
+      preload="metadata"
       :loop="loop"
       :autoplay="autoplay"
       @timeupdate="onTimeUpdate"
