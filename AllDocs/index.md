@@ -34,7 +34,7 @@ features:
     details: Flutter 已提供基础组件与深浅色主题，Kotlin Compose Multiplatform、iOS SwiftUI 正在筹备中，设计 Token 跨平台同步。
   - icon: 📐
     title: Design Token 驱动
-    details: AllPublic/tokens/design-tokens.json 为单一事实来源，各平台自动生成对应常量。
+    details: AllPublic/tokens/design-tokens.json 为单一事实来源，Vue3 样式由脚本生成并校验，其他平台按同一结构逐步对齐。
   - icon: 📖
     title: 完整文档
     details: 组件 API、效果预览、平台接入指南全覆盖，帮助团队快速上手。
