@@ -29,6 +29,9 @@
         @focus="onSearchFocus"
         :disabled="disabled"
       />
+      <span v-else-if="multiple && selectedItems.length" class="nk-select__tags">
+        <span v-for="item in selectedItems" :key="item.value" class="nk-select__tag">{{ item.label }}</span>
+      </span>
       <span v-else class="nk-select__value" :class="{ 'nk-select__placeholder': !displayText }">
         {{ displayText || placeholder }}
       </span>
@@ -79,7 +82,7 @@
               <span>{{ opt.label }}</span>
               <nk-icon v-if="isSelected(opt.value)" name="check" size="sm" />
             </div>
-            <div v-if="filteredOptions.length === 0" class="nk-select__empty">无匹配数据</div>
+            <div v-if="filteredOptions.length === 0" class="nk-select__empty">{{ emptyText }}</div>
           </template>
         </div>
       </Transition>
@@ -112,6 +115,7 @@ const props = withDefaults(defineProps<{
   size?: 'sm' | 'md' | 'lg'
   loading?: boolean
   error?: string
+  emptyText?: string
 }>(), {
   modelValue: undefined,
   options: () => [],
@@ -123,6 +127,7 @@ const props = withDefaults(defineProps<{
   disabled: false,
   size: 'md',
   loading: false,
+  emptyText: '无匹配数据',
 })
 
 const emit = defineEmits<{
@@ -149,11 +154,18 @@ const hasValue = computed(() => {
   return props.modelValue !== undefined && props.modelValue !== null && props.modelValue !== ''
 })
 
+const selectedItems = computed<SelectOption[]>(() => {
+  if (!props.multiple) return []
+  const selected = Array.isArray(props.modelValue) ? props.modelValue : []
+  return selected
+    .map((value) => props.options.find((opt) => opt.value === value))
+    .filter((opt): opt is SelectOption => !!opt)
+})
+
 const displayText = computed(() => {
   if (props.multiple) {
-    const selected = (props.modelValue || []) as any[]
-    if (selected.length === 0) return ''
-    return selected.map(v => props.options.find(o => o.value === v)?.label).filter(Boolean).join(', ')
+    if (selectedItems.value.length === 0) return ''
+    return selectedItems.value.map((opt) => opt.label).join(', ')
   }
   return props.options.find(o => o.value === props.modelValue)?.label || ''
 })
@@ -451,6 +463,32 @@ $sizes: (
 
   &__value { flex: 1; min-width: 0; color: $nk-color-neutral-900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   &__placeholder { color: $nk-color-neutral-400; }
+
+  &__tags {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow: hidden;
+    flex-wrap: nowrap;
+  }
+
+  &__tag {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 1px 6px;
+    border-radius: $nk-radius-sm;
+    background: color-mix(in srgb, $nk-color-primary-500 12%, transparent);
+    color: $nk-color-primary-600;
+    font-size: $nk-font-size-xs;
+    line-height: 1.5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 0;
+  }
 
   &__clear {
     display: flex;

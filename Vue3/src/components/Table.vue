@@ -11,7 +11,7 @@
       },
     ]"
   >
-    <div v-if="selectable && data.length" class="nk-table__select-all">
+    <div v-if="selectable && selectableData.length" class="nk-table__select-all">
       <label class="nk-table__select-all-label">
         <input
           type="checkbox"
@@ -20,7 +20,7 @@
           :indeterminate.prop="partiallySelected"
           @change="toggleAll"
         />
-        <span>全选（已选 {{ selection.length }} / {{ data.length }}）</span>
+        <span>全选（已选 {{ selection.length }} / {{ selectableData.length }}）</span>
       </label>
     </div>
     <div class="nk-table__scroll">
@@ -33,7 +33,7 @@
                 aria-label="全选"
                 :checked="allSelected"
                 :indeterminate.prop="partiallySelected"
-                :disabled="!data.length"
+                :disabled="!selectableData.length"
                 @change="toggleAll"
               />
             </th>
@@ -75,6 +75,7 @@
                 type="checkbox"
                 :aria-label="`选择第 ${index + 1} 行`"
                 :checked="isSelected(row)"
+                :disabled="!isRowSelectable(row)"
                 @click.stop
                 @change="toggleRow(row)"
               />
@@ -131,6 +132,10 @@ const props = withDefaults(defineProps<{
   selection?: any[]
   remoteSort?: boolean
   rowClickable?: boolean
+  /** 指定某一行是否可勾选，不可勾选的行禁用复选框并从全选范围排除 */
+  rowSelectable?: (row: any) => boolean
+  /** 开启后排序按 升序 → 降序 → 取消排序 循环 */
+  sortCycle?: boolean
   /** 窄屏（≤640px）下每行转为卡片，单元格左侧显示列标题 */
   responsive?: boolean
   skeletonRows?: number
@@ -146,6 +151,7 @@ const props = withDefaults(defineProps<{
   selection: () => [],
   remoteSort: false,
   rowClickable: false,
+  sortCycle: false,
   responsive: true,
   skeletonRows: 4,
 })
@@ -201,7 +207,15 @@ const displayData = computed(() => {
 
 function toggleSort(key: string) {
   if (sortKey.value === key) {
-    sortOrder.value = sortOrder.value === 'asc' ? 'desc' : 'asc'
+    if (sortOrder.value === 'asc') {
+      sortOrder.value = 'desc'
+    } else if (props.sortCycle) {
+      sortKey.value = null
+      emit('sort-change', { key, order: null })
+      return
+    } else {
+      sortOrder.value = 'asc'
+    }
   } else {
     sortKey.value = key
     sortOrder.value = 'asc'
@@ -219,20 +233,29 @@ function ariaSort(key: string) {
   return sortOrder.value === 'asc' ? 'ascending' : 'descending'
 }
 
+function isRowSelectable(row: any): boolean {
+  return props.rowSelectable ? props.rowSelectable(row) !== false : true
+}
+
 function isSelected(row: any): boolean {
   const k = row?.[props.rowKey]
   return props.selection.some((item) => item?.[props.rowKey] === k)
 }
 
+const selectableData = computed(() =>
+  props.rowSelectable ? props.data.filter((row) => isRowSelectable(row)) : props.data,
+)
+
 const allSelected = computed(
-  () => props.data.length > 0 && props.data.every((row) => isSelected(row)),
+  () => selectableData.value.length > 0 && selectableData.value.every((row) => isSelected(row)),
 )
 
 const partiallySelected = computed(
-  () => !allSelected.value && props.data.some((row) => isSelected(row)),
+  () => !allSelected.value && selectableData.value.some((row) => isSelected(row)),
 )
 
 function toggleRow(row: any) {
+  if (!isRowSelectable(row)) return
   const selected = isSelected(row)
   const next = selected
     ? props.selection.filter((item) => item?.[props.rowKey] !== row?.[props.rowKey])
@@ -241,7 +264,7 @@ function toggleRow(row: any) {
 }
 
 function toggleAll() {
-  emit('update:selection', allSelected.value ? [] : [...props.data])
+  emit('update:selection', allSelected.value ? [] : [...selectableData.value])
 }
 
 defineExpose({

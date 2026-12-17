@@ -35,7 +35,11 @@ const opts = [
 | clearable | `boolean` | `false` | 显示清空按钮（单选清空为 `''` 或 `null`，多选清空为 `[]`） |
 | disabled | `boolean` | `false` | 禁用 |
 | size | `'sm' \| 'md' \| 'lg'` | `'md'` | 尺寸 |
+| loading | `boolean` | `false` | 下拉加载中状态 |
 | error | `string` | — | 错误态提示样式 |
+| emptyText | `string` | `'无匹配数据'` | 无选项时文案 |
+
+多选模式下已选项会以标签形式展示在触发器中；可搜索（filterable）模式点击或聚焦输入框即可展开下拉。
 
 ```ts
 interface SelectOption {

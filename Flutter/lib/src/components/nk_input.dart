@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../tokens/tokens.dart';
+import '../theme/nk_palette.dart';
 
 enum NKInputSize { sm, md, lg }
 
@@ -16,6 +17,9 @@ class NKInput extends StatefulWidget {
   final IconData? suffixIcon;
   final int? maxLength;
   final ValueChanged<String>? onChanged;
+  final TextInputType? keyboardType;
+  final bool obscureText;
+  final Widget? suffix;
 
   const NKInput({
     super.key,
@@ -31,6 +35,9 @@ class NKInput extends StatefulWidget {
     this.suffixIcon,
     this.maxLength,
     this.onChanged,
+    this.keyboardType,
+    this.obscureText = false,
+    this.suffix,
   });
 
   @override
@@ -39,12 +46,14 @@ class NKInput extends StatefulWidget {
 
 class _NKInputState extends State<NKInput> {
   late TextEditingController _controller;
-  bool _focused = false;
+  late FocusNode _focusNode;
 
   @override
   void initState() {
     super.initState();
     _controller = TextEditingController(text: widget.value);
+    _focusNode = FocusNode();
+    _focusNode.addListener(_onFocusChange);
   }
 
   @override
@@ -57,26 +66,44 @@ class _NKInputState extends State<NKInput> {
 
   @override
   void dispose() {
+    _focusNode.removeListener(_onFocusChange);
+    _focusNode.dispose();
     _controller.dispose();
     super.dispose();
   }
 
-  Color _borderColor() {
-    if (widget.error != null && widget.error!.isNotEmpty) {
-      return const Color(NKColors.error);
-    }
-    if (_focused) return const Color(NKColors.primary500);
-    return const Color(NKColors.neutral300);
+  void _onFocusChange() {
+    if (mounted) setState(() {});
+  }
+
+  void _handleChanged(String value) {
+    setState(() {});
+    widget.onChanged?.call(value);
+  }
+
+  void _handleClear() {
+    _controller.clear();
+    _handleChanged('');
+    _focusNode.requestFocus();
+  }
+
+  Color _borderColor(NKPalette palette) {
+    if (widget.error != null && widget.error!.isNotEmpty) return palette.error;
+    if (_focusNode.hasFocus) return palette.primary;
+    return palette.neutral300;
   }
 
   @override
   Widget build(BuildContext context) {
+    final palette = NKPalette.of(context);
     final sizeMap = {
-      NKInputSize.sm: (h: 56.0, fs: NKTypography.fontSizeSm, px: 16.0),
-      NKInputSize.md: (h: 72.0, fs: NKTypography.fontSizeBase, px: 24.0),
-      NKInputSize.lg: (h: 88.0, fs: NKTypography.fontSizeLg, px: 32.0),
+      NKInputSize.sm: (h: 30.0, fs: NKTypography.fontSizeSm, px: 10.0),
+      NKInputSize.md: (h: 38.0, fs: NKTypography.fontSizeBase, px: 12.0),
+      NKInputSize.lg: (h: 46.0, fs: NKTypography.fontSizeLg, px: 16.0),
     };
     final dim = sizeMap[widget.size]!;
+    final hasError = widget.error != null && widget.error!.isNotEmpty;
+    final hasClear = widget.clearable && _controller.text.isNotEmpty && !widget.disabled;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -84,45 +111,56 @@ class _NKInputState extends State<NKInput> {
       children: [
         if (widget.label != null)
           Padding(
-            padding: const EdgeInsets.only(bottom: NKSpacing.sm),
+            padding: const EdgeInsets.only(bottom: NKSpacing.xs),
             child: Text(
               widget.label!,
               style: TextStyle(
                 fontSize: NKTypography.fontSizeSm,
-                color: const Color(NKColors.neutral700),
+                color: palette.neutral700,
                 fontWeight: FontWeight.w500,
               ),
             ),
           ),
-        Container(
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
           height: dim.h,
           decoration: BoxDecoration(
-            border: Border.all(color: _borderColor(), width: 1),
-            borderRadius: BorderRadius.circular(NKRadius.sm),
-            color: widget.disabled
-                ? const Color(NKColors.neutral100)
-                : Theme.of(context).colorScheme.surface,
+            border: Border.all(color: _borderColor(palette), width: 1),
+            borderRadius: BorderRadius.circular(NKRadius.md),
+            color: widget.disabled ? palette.neutral100 : palette.neutral0,
+            boxShadow: _focusNode.hasFocus
+                ? [
+                    BoxShadow(
+                      color: (hasError ? palette.error : palette.primary).withValues(alpha: 0.14),
+                      blurRadius: 0,
+                      spreadRadius: 3,
+                    ),
+                  ]
+                : null,
           ),
           child: Row(
             children: [
               if (widget.prefixIcon != null)
                 Padding(
-                  padding: const EdgeInsets.only(left: NKSpacing.sm),
-                  child: Icon(widget.prefixIcon, size: NKTypography.fontSizeLg, color: const Color(NKColors.neutral400)),
+                  padding: const EdgeInsets.only(left: 8),
+                  child: Icon(widget.prefixIcon, size: 16, color: palette.neutral500),
                 ),
               Expanded(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: dim.px - (widget.prefixIcon != null ? NKSpacing.sm : 0)),
+                  padding: EdgeInsets.symmetric(horizontal: dim.px),
                   child: TextField(
                     controller: _controller,
+                    focusNode: _focusNode,
                     enabled: !widget.disabled,
                     readOnly: widget.readonly,
                     maxLength: widget.maxLength,
+                    obscureText: widget.obscureText,
+                    keyboardType: widget.keyboardType,
                     decoration: InputDecoration(
                       hintText: widget.placeholder,
                       hintStyle: TextStyle(
                         fontSize: dim.fs,
-                        color: const Color(NKColors.neutral400),
+                        color: palette.neutral400,
                       ),
                       border: InputBorder.none,
                       isDense: true,
@@ -131,43 +169,45 @@ class _NKInputState extends State<NKInput> {
                     ),
                     style: TextStyle(
                       fontSize: dim.fs,
-                      color: Theme.of(context).colorScheme.onSurface,
+                      color: widget.disabled ? palette.neutral500 : palette.neutral900,
                     ),
-                    onChanged: (val) {
-                      widget.onChanged?.call(val);
-                    },
-                    onTap: () => setState(() => _focused = true),
-                    onEditingComplete: () => setState(() => _focused = false),
+                    onChanged: _handleChanged,
                   ),
                 ),
               ),
-              if (widget.clearable && _controller.text.isNotEmpty && !widget.disabled)
-                GestureDetector(
-                  onTap: () {
-                    _controller.clear();
-                    widget.onChanged?.call('');
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: NKSpacing.sm),
-                    child: Icon(Icons.close, size: NKTypography.fontSizeSm, color: const Color(NKColors.neutral400)),
+              if (hasClear)
+                Semantics(
+                  button: true,
+                  label: '清空',
+                  child: GestureDetector(
+                    onTap: _handleClear,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Icon(Icons.close, size: 14, color: palette.neutral400),
+                    ),
                   ),
                 )
               else if (widget.suffixIcon != null)
                 Padding(
-                  padding: const EdgeInsets.only(right: NKSpacing.sm),
-                  child: Icon(widget.suffixIcon, size: NKTypography.fontSizeLg, color: const Color(NKColors.neutral400)),
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Icon(widget.suffixIcon, size: 16, color: palette.neutral400),
+                ),
+              if (widget.suffix != null)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: widget.suffix,
                 ),
             ],
           ),
         ),
-        if (widget.error != null && widget.error!.isNotEmpty)
+        if (hasError)
           Padding(
             padding: const EdgeInsets.only(top: NKSpacing.xs),
             child: Text(
               widget.error!,
               style: TextStyle(
                 fontSize: NKTypography.fontSizeXs,
-                color: const Color(NKColors.error),
+                color: palette.error,
               ),
             ),
           ),

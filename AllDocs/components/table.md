@@ -57,6 +57,8 @@ const selected = ref([])
 | selectable | `boolean` | `false` | 显示选择列，配合 `v-model:selection` |
 | selection | `any[]` | `[]` | 已选行 |
 | remoteSort | `boolean` | `false` | 远程排序（组件不自动排序） |
+| sortCycle | `boolean` | `false` | 排序循环：升序 → 降序 → 取消排序 |
+| rowSelectable | `(row) => boolean` | — | 控制某一行是否可勾选，不可勾选行会从全选范围排除 |
 | rowClickable | `boolean` | `false` | 行可点击样式 |
 | responsive | `boolean` | `true` | 窄屏卡片布局 |
 | skeletonRows | `number` | `4` | 加载骨架行数 |

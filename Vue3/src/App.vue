@@ -643,22 +643,21 @@
           title="晴天"
           artist="周杰伦"
           size="sm"
-          :duration="120"
-          :current-time="45"
+          :duration="6"
         />
         <MusicPlayer
           src="/sample.wav"
           title="七里香"
           artist="周杰伦"
           size="md"
-          :duration="180"
+          :duration="6"
         />
         <MusicPlayer
           src="/sample.wav"
           title="夜曲"
           artist="周杰伦"
           size="lg"
-          :duration="240"
+          :duration="6"
         />
       </Space>
     </section>

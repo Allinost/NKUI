@@ -24,8 +24,8 @@
   </div>
 
   <Teleport to="body">
-    <div v-if="previewVisible" class="nk-image-gallery__preview-mask" @click.self="closePreview">
-      <button type="button" class="nk-image-gallery__preview-close" aria-label="关闭预览" @click="closePreview">
+    <div v-if="previewVisible" class="nk-image-gallery__preview-mask" role="dialog" aria-modal="true" aria-label="图片预览" @click.self="closePreview">
+      <button ref="closeBtnRef" type="button" class="nk-image-gallery__preview-close" aria-label="关闭预览" @click="closePreview">
         <svg viewBox="0 0 16 16" width="20" height="20"><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/></svg>
       </button>
       <button
@@ -60,7 +60,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue'
+import { pushOverlay, popOverlay } from '../utils/overlay-stack'
 
 defineOptions({ name: 'NkImageGallery' })
 
@@ -107,10 +108,14 @@ const gridStyle = computed(() => ({
 
 const previewVisible = ref(false)
 const previewIndex = ref(0)
+const closeBtnRef = ref<HTMLButtonElement | null>(null)
+const overlayId = Symbol('nk-image-gallery-preview')
+let previousFocus: HTMLElement | null = null
 
 function openPreview(idx: number) {
   if (!props.preview) return
   if (idx < 0 || idx >= visibleImages.value.length) return
+  previousFocus = document.activeElement as HTMLElement | null
   previewIndex.value = idx
   previewVisible.value = true
 }
@@ -120,16 +125,30 @@ function closePreview() {
 }
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') closePreview()
+  if (event.key === 'Escape') {
+    event.stopPropagation()
+    closePreview()
+  }
 }
 
-watch(previewVisible, (value) => {
-  if (value) document.addEventListener('keydown', onKeydown)
-  else document.removeEventListener('keydown', onKeydown)
+watch(previewVisible, async (value) => {
+  if (value) {
+    pushOverlay(overlayId)
+    document.addEventListener('keydown', onKeydown)
+    await nextTick()
+    closeBtnRef.value?.focus({ preventScroll: true })
+  } else {
+    popOverlay(overlayId)
+    document.removeEventListener('keydown', onKeydown)
+    const target = previousFocus
+    previousFocus = null
+    if (target && document.contains(target)) target.focus({ preventScroll: true })
+  }
 })
 
 onBeforeUnmount(() => {
   document.removeEventListener('keydown', onKeydown)
+  if (previewVisible.value) popOverlay(overlayId)
 })
 </script>
 

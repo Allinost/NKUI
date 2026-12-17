@@ -1,6 +1,7 @@
 ﻿import type { ComputedRef, InjectionKey } from 'vue'
 
 export type FormValidatorResult = string | true | false | null | undefined
+export type FormValidatorReturn = FormValidatorResult | Promise<FormValidatorResult>
 
 export interface FormRule {
   required?: boolean
@@ -8,7 +9,7 @@ export interface FormRule {
   min?: number
   max?: number
   pattern?: RegExp
-  validator?: (value: any, model: Record<string, any>) => FormValidatorResult
+  validator?: (value: any, model: Record<string, any>) => FormValidatorReturn
 }
 
 export type FormRules = Record<string, FormRule | FormRule[]>
@@ -52,8 +53,8 @@ export function isEmptyValue(value: any): boolean {
   return false
 }
 
-/** 按规则依次校验，返回第一条错误信息；全部通过返回空字符串 */
-export function runRules(value: any, rules: FormRule[], model: Record<string, any>): string {
+/** 按规则依次校验，返回第一条错误信息；全部通过返回空字符串（支持异步 validator） */
+export async function runRules(value: any, rules: FormRule[], model: Record<string, any>): Promise<string> {
   for (const rule of rules) {
     if (isEmptyValue(value)) {
       if (rule.required) return rule.message || '该字段为必填项'
@@ -71,7 +72,7 @@ export function runRules(value: any, rules: FormRule[], model: Record<string, an
       return rule.message || '格式不正确'
     }
     if (rule.validator) {
-      const result = rule.validator(value, model)
+      const result = await rule.validator(value, model)
       if (typeof result === 'string') return result
       if (result === false) return rule.message || '校验未通过'
     }

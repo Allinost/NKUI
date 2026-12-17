@@ -44,8 +44,8 @@
     </div>
 
     <Teleport to="body">
-      <div v-if="previewVisible" class="nk-image-carousel__preview-mask" @click.self="closePreview">
-        <button type="button" class="nk-image-carousel__preview-close" aria-label="关闭预览" @click="closePreview">
+      <div v-if="previewVisible" class="nk-image-carousel__preview-mask" role="dialog" aria-modal="true" aria-label="图片预览" @click.self="closePreview">
+        <button ref="previewCloseRef" type="button" class="nk-image-carousel__preview-close" aria-label="关闭预览" @click="closePreview">
           <svg viewBox="0 0 16 16" width="20" height="20"><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z" fill="currentColor"/></svg>
         </button>
         <button type="button" class="nk-image-carousel__preview-nav nk-image-carousel__preview-nav--prev" aria-label="上一张" @click="prevPreview">
@@ -62,7 +62,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
+import { pushOverlay, popOverlay } from '../utils/overlay-stack'
 
 defineOptions({ name: 'NkImageCarousel' })
 
@@ -144,12 +145,17 @@ onMounted(() => { autoPlayStart() })
 onUnmounted(() => {
   autoPlayStop()
   document.removeEventListener('keydown', onPreviewKeydown)
+  if (previewVisible.value) popOverlay(previewOverlayId)
 })
 
 const previewVisible = ref(false)
 const previewCurrent = ref(0)
+const previewCloseRef = ref<HTMLButtonElement | null>(null)
+const previewOverlayId = Symbol('nk-image-carousel-preview')
+let previousFocus: HTMLElement | null = null
 
 function openPreview(idx: number) {
+  previousFocus = document.activeElement as HTMLElement | null
   previewCurrent.value = idx
   previewVisible.value = true
   autoPlayStop()
@@ -161,12 +167,25 @@ function closePreview() {
 }
 
 function onPreviewKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') closePreview()
+  if (event.key === 'Escape') {
+    event.stopPropagation()
+    closePreview()
+  }
 }
 
-watch(previewVisible, (value) => {
-  if (value) document.addEventListener('keydown', onPreviewKeydown)
-  else document.removeEventListener('keydown', onPreviewKeydown)
+watch(previewVisible, async (value) => {
+  if (value) {
+    pushOverlay(previewOverlayId)
+    document.addEventListener('keydown', onPreviewKeydown)
+    await nextTick()
+    previewCloseRef.value?.focus({ preventScroll: true })
+  } else {
+    popOverlay(previewOverlayId)
+    document.removeEventListener('keydown', onPreviewKeydown)
+    const target = previousFocus
+    previousFocus = null
+    if (target && document.contains(target)) target.focus({ preventScroll: true })
+  }
 })
 
 function nextPreview() {

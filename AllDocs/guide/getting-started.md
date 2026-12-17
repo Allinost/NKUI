@@ -2,7 +2,7 @@
 
 ## 项目简介
 
-NKUI 是一套跨平台统一设计系统的 UI 组件库，目前支持 **Vue3** 和 **微信小程序**，后续将扩展至 Flutter、Kotlin Compose Multiplatform、iOS SwiftUI。
+NKUI 是一套跨平台统一设计系统的 UI 组件库。目前 **Vue3** 与 **微信小程序** 提供完整组件，**Flutter** 已提供 Button / Input / Tag / Badge / Card / Space / Divider / Avatar / Switch / Loading / Empty 等基础组件并支持深浅色主题；Kotlin Compose Multiplatform、iOS SwiftUI 仍在筹备中。
 
 ### 目录结构
 
@@ -14,7 +14,7 @@ NKUI/
 │   └── tokens/         # 设计 Token 单一事实来源
 ├── Vue3/               # Vue3 组件库
 ├── Miniprogram/        # 微信小程序组件库
-├── Flutter/            # Flutter 组件库（筹备中）
+├── Flutter/            # Flutter 基础组件库（持续完善）
 ├── Kotlin/             # Kotlin Compose Multiplatform（筹备中）
 └── iOS/                # iOS SwiftUI 组件库（筹备中）
 ```

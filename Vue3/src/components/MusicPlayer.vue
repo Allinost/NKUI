@@ -13,7 +13,7 @@
       <div class="nk-music-player__info">
         <div class="nk-music-player__title" v-if="title">{{ title }}</div>
         <div class="nk-music-player__artist" v-if="artist">{{ artist }}</div>
-        <div class="nk-music-player__time" v-if="duration">{{ formatTime(currentTime) }} / {{ formatTime(duration) }}</div>
+        <div class="nk-music-player__time" v-if="resolvedDuration">{{ formatTime(currentTime) }} / {{ formatTime(resolvedDuration) }}</div>
       </div>
       <div class="nk-music-player__controls">
         <button type="button" class="nk-music-player__btn" aria-label="上一首" @click.stop="prevTrack" :disabled="!prevEnabled">
@@ -28,13 +28,14 @@
         </button>
       </div>
     </div>
-    <div class="nk-music-player__progress" v-if="duration">
+    <div class="nk-music-player__progress" v-if="resolvedDuration">
       <input
         v-if="size !== 'sm'"
         type="range"
         class="nk-music-player__slider"
+        aria-label="播放进度"
         :min="0"
-        :max="duration"
+        :max="resolvedDuration"
         :value="currentTime"
         @input="seek"
         step="0.1"
@@ -69,12 +70,14 @@ const props = withDefaults(defineProps<{
   autoplay?: boolean
   loop?: boolean
   duration?: number
+  currentTime?: number
   prevEnabled?: boolean
   nextEnabled?: boolean
 }>(), {
   size: 'md',
   autoplay: false,
   loop: false,
+  currentTime: 0,
   prevEnabled: true,
   nextEnabled: true,
 })
@@ -91,7 +94,9 @@ const emit = defineEmits<{
 
 const audioRef = ref<HTMLAudioElement>()
 const playing = ref(false)
-const currentTime = ref(0)
+const currentTime = ref(props.currentTime || 0)
+const actualDuration = ref(0)
+const resolvedDuration = computed(() => actualDuration.value || props.duration || 0)
 
 function formatTime(t: number): string {
   const m = Math.floor(t / 60)
@@ -100,8 +105,12 @@ function formatTime(t: number): string {
 }
 
 const progressPercent = computed(() => {
-  if (!props.duration) return 0
-  return (currentTime.value / props.duration) * 100
+  if (!resolvedDuration.value) return 0
+  return Math.min(100, Math.max(0, (currentTime.value / resolvedDuration.value) * 100))
+})
+
+watch(() => props.currentTime, (value) => {
+  if (!playing.value && typeof value === 'number') currentTime.value = value
 })
 
 function togglePlay() {
@@ -109,7 +118,7 @@ function togglePlay() {
   if (playing.value) {
     audioRef.value.pause()
   } else {
-    audioRef.value.play()
+    audioRef.value.play().catch(() => {})
   }
 }
 
@@ -133,9 +142,10 @@ function onTimeUpdate() {
 }
 
 function onLoaded() {
-  if (audioRef.value && props.duration) {
-    audioRef.value.volume = 0.7
-  }
+  if (!audioRef.value) return
+  const dur = audioRef.value.duration
+  if (Number.isFinite(dur) && dur > 0) actualDuration.value = dur
+  if (props.duration || dur) audioRef.value.volume = 0.7
 }
 
 function onEnded() {
@@ -155,7 +165,8 @@ function onPause() {
 
 watch(() => props.src, () => {
   playing.value = false
-  currentTime.value = 0
+  currentTime.value = props.currentTime || 0
+  actualDuration.value = 0
 })
 </script>
 

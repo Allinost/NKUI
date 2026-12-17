@@ -32,8 +32,8 @@
     />
     <Teleport to="body">
       <Transition name="nk-image-preview-fade">
-        <div v-if="previewVisible" class="nk-image-upload__preview" @click.self="closePreview">
-          <button type="button" class="nk-image-upload__preview-close" aria-label="关闭预览" @click="closePreview">✕</button>
+        <div v-if="previewVisible" class="nk-image-upload__preview" role="dialog" aria-modal="true" aria-label="图片预览" @click.self="closePreview">
+          <button ref="previewCloseRef" type="button" class="nk-image-upload__preview-close" aria-label="关闭预览" @click="closePreview">✕</button>
           <button v-if="previewIndex > 0" type="button" class="nk-image-upload__preview-nav nk-image-upload__preview-nav--prev" aria-label="上一张" @click="previewPrev">
             <Icon name="arrow-left" size="lg" />
           </button>
@@ -49,8 +49,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch, onBeforeUnmount } from 'vue'
+import { computed, ref, watch, nextTick, onBeforeUnmount } from 'vue'
 import Icon from './Icon.vue'
+import { pushOverlay, popOverlay } from '../utils/overlay-stack'
 
 defineOptions({ name: 'NkImageUpload' })
 
@@ -76,6 +77,9 @@ const inputRef = ref<HTMLInputElement>()
 const previewVisible = ref(false)
 const previewIndex = ref(0)
 const previewUrl = computed(() => props.modelValue[previewIndex.value] || '')
+const previewCloseRef = ref<HTMLButtonElement | null>(null)
+const previewOverlayId = Symbol('nk-image-upload-preview')
+let previousFocus: HTMLElement | null = null
 const createdUrls = new Set<string>()
 
 function revokeUrl(url?: string) {
@@ -86,16 +90,30 @@ function revokeUrl(url?: string) {
 }
 
 function onPreviewKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') closePreview()
+  if (event.key === 'Escape') {
+    event.stopPropagation()
+    closePreview()
+  }
 }
 
-watch(previewVisible, (value) => {
-  if (value) document.addEventListener('keydown', onPreviewKeydown)
-  else document.removeEventListener('keydown', onPreviewKeydown)
+watch(previewVisible, async (value) => {
+  if (value) {
+    pushOverlay(previewOverlayId)
+    document.addEventListener('keydown', onPreviewKeydown)
+    await nextTick()
+    previewCloseRef.value?.focus({ preventScroll: true })
+  } else {
+    popOverlay(previewOverlayId)
+    document.removeEventListener('keydown', onPreviewKeydown)
+    const target = previousFocus
+    previousFocus = null
+    if (target && document.contains(target)) target.focus({ preventScroll: true })
+  }
 })
 
 onBeforeUnmount(() => {
   document.removeEventListener('keydown', onPreviewKeydown)
+  if (previewVisible.value) popOverlay(previewOverlayId)
   createdUrls.forEach((url) => URL.revokeObjectURL(url))
   createdUrls.clear()
 })
@@ -141,6 +159,7 @@ function remove(idx: number) {
 
 function openPreview(idx: number) {
   if (!props.modelValue[idx]) return
+  previousFocus = document.activeElement as HTMLElement | null
   previewIndex.value = idx
   previewVisible.value = true
 }

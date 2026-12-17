@@ -17,9 +17,9 @@
         tabindex="-1"
       >
         <div class="nk-drawer__header">
-          <slot name="title">
-            <span :id="titleId" class="nk-drawer__title-text">{{ title }}</span>
-          </slot>
+          <div :id="titleId" class="nk-drawer__title-text">
+            <slot name="title">{{ title }}</slot>
+          </div>
           <button
             v-if="closable"
             type="button"
@@ -227,9 +227,12 @@ function onClose() {
   }
 
   &__title-text {
+    flex: 1;
+    min-width: 0;
     font-size: $nk-font-size-lg;
     font-weight: $nk-font-weight-semibold;
     letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
   }
 
   &__close {

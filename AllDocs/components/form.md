@@ -52,6 +52,7 @@ function onSubmit(value) {
 | rules | `FormRules` | `{}` | 校验规则，按字段名配置 |
 | label-width | `string` | `'96px'` | `label-position="left"` 时的标签宽度 |
 | label-position | `'top' \| 'left'` | `'top'` | 标签位置，窄屏下 `left` 会自动回退为上下结构 |
+| scroll-to-error | `boolean` | `true` | 提交校验失败时滚动并聚焦到第一个错误字段 |
 
 ### 规则类型
 
@@ -62,7 +63,7 @@ interface FormRule {
   min?: number
   max?: number
   pattern?: RegExp
-  validator?: (value: any, model: Record<string, any>) => string | boolean | null | undefined
+  validator?: (value: any, model: Record<string, any>) => string | boolean | null | undefined | Promise<string | boolean | null | undefined>
 }
 
 type FormRules = Record<string, FormRule | FormRule[]>
@@ -82,6 +83,7 @@ type FormRules = Record<string, FormRule | FormRule[]>
 
 ## 交互说明
 
-- 字段失焦时校验；字段已有错误时，输入会即时重新校验。
+- 字段失焦时校验；字段已有错误时，输入会即时重新校验。`validator` 支持返回 Promise 实现异步校验。
+- 提交校验失败时默认滚动并聚焦到第一个错误字段，可设置 `:scroll-to-error="false"` 关闭。
 - `FormItem` 会通过注入把错误状态传给内部的 `Input` / `Textarea` / `Select`，自动显示错误边框与 `aria-invalid`。
 - 表单内的按钮建议使用 `native-type="submit"` 或 `type="button"`，避免误提交。
