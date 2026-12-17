@@ -1,20 +1,116 @@
 <template>
-  <div class="app">
-    <header class="app-header">
-      <div class="app-header__inner">
-        <div>
-          <h1>NKUI Vue3</h1>
-          <p>版本 1.0.0-alpha · 共 54 个组件</p>
-        </div>
-        <button class="theme-toggle" @click="toggleTheme">
-          <Icon :name="theme === 'dark' ? 'sun' : 'moon'" size="md" />
+  <div class="app-shell">
+    <header class="app-topbar">
+      <div class="app-topbar__inner">
+        <button type="button" class="app-topbar__brand" @click="scrollToTop">
+          <span class="app-brand-mark">NK</span>
+          <span class="app-brand-text">NKUI <span>Vue3</span></span>
         </button>
+        <button type="button" class="app-search-trigger" @click="commandOpen = true">
+          <Icon name="search" size="sm" />
+          <span class="app-search-trigger__text">搜索组件、功能或操作...</span>
+          <kbd>⌘ K</kbd>
+        </button>
+        <div class="app-topbar__actions">
+          <span class="app-version">v1.0.0-alpha</span>
+          <button type="button" class="theme-toggle" aria-label="切换主题" @click="toggleTheme">
+            <Icon :name="theme === 'dark' ? 'sun' : 'moon'" size="md" />
+          </button>
+        </div>
       </div>
     </header>
 
-    <!-- Button -->
-    <section class="demo-section">
-      <h2>Button <Tag>5 type × 4 variant × 3 size</Tag></h2>
+    <div class="app">
+      <header class="app-hero">
+        <span class="app-hero__glow" aria-hidden="true" />
+        <div class="app-hero__content">
+          <span class="app-hero__eyebrow"><span class="app-hero__dot" /> Vue 3 Component System</span>
+          <h1>构建统一、精致的企业级界面</h1>
+          <p>
+            NKUI 提供 58 个开箱即用的 Vue3 组件，内置双主题、响应式布局、完整表单校验与无障碍交互，
+            从基础控件到数据看板与页面模板一应俱全。
+          </p>
+          <div class="app-hero__actions">
+            <Button size="lg" @click="commandOpen = true">打开命令面板</Button>
+            <Button size="lg" variant="outline" @click="scrollToFirstSection">浏览全部组件</Button>
+          </div>
+          <div class="app-hero__stats">
+            <div class="app-hero__stat"><strong>58</strong><span>导出组件</span></div>
+            <div class="app-hero__stat"><strong>2</strong><span>浅色 / 深色主题</span></div>
+            <div class="app-hero__stat"><strong>6</strong><span>响应式断点</span></div>
+            <div class="app-hero__stat"><strong>⌘K</strong><span>全局命令检索</span></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="app-layout">
+        <aside class="app-nav" aria-label="组件目录">
+          <div class="app-nav__head">
+            <span class="app-nav__title">组件导航</span>
+            <span class="app-nav__count">{{ sectionTotal }}</span>
+          </div>
+          <div class="app-nav__scroll">
+            <div v-for="group in navGroups" :key="group.name" class="app-nav__group">
+              <div class="app-nav__group-title">{{ group.name }}</div>
+              <a
+                v-for="item in group.items"
+                :key="item.id"
+                class="app-nav__link"
+                :class="{ 'app-nav__link--active': activeSection === item.id }"
+                :href="`#${item.id}`"
+                @click.prevent="scrollToSection(item.id)"
+              >{{ item.label }}</a>
+            </div>
+          </div>
+        </aside>
+
+        <main class="app-main">
+          <!-- Advanced -->
+          <section class="demo-section demo-section--advanced">
+            <h2>高级组件 <Tag type="accent">Pro</Tag></h2>
+            <p class="demo-section__lead">面向数据看板与业务页面的高级组件，组合使用可快速搭建成熟的中后台模板。</p>
+            <Row :gutter="16">
+              <Col v-for="card in statCards" :key="card.title" :span="24" :sm="12" :lg="6">
+                <StatisticCard v-bind="card" />
+              </Col>
+            </Row>
+
+            <Divider dashed>Steps & Timeline</Divider>
+            <Row :gutter="24">
+              <Col :span="24" :lg="12">
+                <h3 class="demo-subtitle">Steps 步骤条</h3>
+                <Steps v-model="stepCurrent" :items="stepItems" />
+                <Toolbar style="margin-top: 16px">
+                  <Button size="sm" variant="outline" :disabled="stepCurrent === 0" @click="stepCurrent--">上一步</Button>
+                  <Button size="sm" :disabled="stepCurrent === stepItems.length - 1" @click="stepCurrent++">下一步</Button>
+                  <Button size="sm" variant="ghost" @click="stepCurrent = 0">重置</Button>
+                </Toolbar>
+                <div class="demo-stack-gap" />
+                <h3 class="demo-subtitle">Steps 垂直紧凑</h3>
+                <Steps v-model="stepCurrent" direction="vertical" size="sm" :items="stepItems" />
+              </Col>
+              <Col :span="24" :lg="12">
+                <h3 class="demo-subtitle">Timeline 时间线</h3>
+                <Timeline :items="timelineItems" />
+              </Col>
+            </Row>
+
+            <Divider dashed>CommandPalette</Divider>
+            <div class="command-demo">
+              <div class="command-demo__text">
+                <strong>CommandPalette 命令面板</strong>
+                <p>
+                  按下 <kbd class="command-demo__kbd">⌘ K</kbd> / <kbd class="command-demo__kbd">Ctrl K</kbd>
+                  随时打开全局命令面板，支持分组、模糊搜索、键盘导航与焦点管理。
+                </p>
+              </div>
+              <Button @click="commandOpen = true">打开命令面板</Button>
+            </div>
+          </section>
+
+          <!-- Button -->
+          <section class="demo-section">
+            <h2>Button <Tag>5 type × 4 variant × 3 size</Tag></h2>
       <Space vertical>
         <Space wrap>
           <Button v-for="t in types" :key="t" :type="t">{{ t }}</Button>
@@ -661,11 +757,16 @@
         />
       </Space>
     </section>
+        </main>
+      </div>
+    </div>
+
+    <CommandPalette v-model="commandOpen" :items="commandItems" @select="onCommandSelect" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useTheme } from './composables/useTheme'
 import {
   NkIcon as Icon,
@@ -722,6 +823,10 @@ import {
   NkProductList as ProductList,
   NkTodoTask as TodoTask,
   NkTodoTaskList as TodoTaskList,
+  NkStatisticCard as StatisticCard,
+  NkSteps as Steps,
+  NkTimeline as Timeline,
+  NkCommandPalette as CommandPalette,
   NKMessage,
 } from './components'
 
@@ -912,14 +1017,437 @@ function onRegisterSubmit(data: any) {
 function onListItemClick(item: any, index: number) {
   NKMessage.info(`点击: ${item.title}`)
 }
+
+// ---- Advanced components ----
+type StatCard = {
+  title: string
+  subtitle?: string
+  value: number
+  prefix?: string
+  suffix?: string
+  precision?: number
+  trend?: number
+  trendLabel?: string
+  footnote?: string
+  icon: string
+  color: 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'accent'
+  sparkline?: number[]
+}
+
+const statCards: StatCard[] = [
+  {
+    title: '总收入',
+    subtitle: '本月累计',
+    value: 128650,
+    prefix: '¥',
+    trend: 12.5,
+    trendLabel: '较上月',
+    icon: 'chart',
+    color: 'primary',
+    sparkline: [12, 18, 15, 24, 22, 30, 28, 36],
+  },
+  {
+    title: '活跃用户',
+    subtitle: '近 7 日',
+    value: 8642,
+    trend: 8.2,
+    trendLabel: '较上周',
+    icon: 'user',
+    color: 'success',
+    sparkline: [20, 22, 21, 25, 24, 29, 31, 34],
+  },
+  {
+    title: '订单转化率',
+    subtitle: '核心漏斗',
+    value: 63.8,
+    suffix: '%',
+    precision: 1,
+    trend: -2.1,
+    trendLabel: '较昨日',
+    icon: 'layers',
+    color: 'warning',
+    sparkline: [42, 40, 44, 39, 38, 36, 35, 34],
+  },
+  {
+    title: '服务可用性',
+    subtitle: '过去 30 天',
+    value: 99.98,
+    suffix: '%',
+    precision: 2,
+    trend: 0,
+    trendLabel: '保持稳定',
+    icon: 'shield',
+    color: 'info',
+    sparkline: [30, 30, 31, 30, 31, 30, 30, 31],
+  },
+]
+
+const stepItems = [
+  { title: '填写基础信息', description: '创建账号与组织资料' },
+  { title: '配置权限角色', description: '分配管理员与成员' },
+  { title: '邀请团队成员', description: '通过邮箱批量邀请' },
+  { title: '完成初始化', description: '进入工作台开始使用' },
+]
+
+const stepCurrent = ref(1)
+
+const timelineItems = [
+  { title: '发布了 v1.0.0-alpha', content: '完成 Vue3、小程序与 Flutter 基础组件库的首轮架构搭建。', time: '09:30', type: 'primary' as const, icon: 'star' },
+  { title: '代码评审通过', content: 'Form 异步校验与 Table 响应式卡片布局已通过评审。', time: '11:15', type: 'success' as const, icon: 'check' },
+  { title: '新增高级组件', content: 'CommandPalette、StatisticCard、Steps、Timeline 已加入组件库。', time: '14:20', type: 'info' as const, icon: 'layers' },
+  { title: '待处理：主题细节回归', content: '需要进一步检查深色模式下的图表配色与对比度。', time: '今天 17:00', type: 'warning' as const, icon: 'clock' },
+]
+
+// ---- Showcase navigation / command palette ----
+type CommandEntry = {
+  id: string
+  label: string
+  description?: string
+  group?: string
+  icon?: string
+  keywords?: string[]
+  action?: 'theme' | 'dialog' | 'top' | 'fixed-tab'
+  target?: string
+}
+
+type NavGroup = {
+  name: string
+  items: { id: string; label: string }[]
+}
+
+const commandOpen = ref(false)
+const navGroups = ref<NavGroup[]>([])
+const activeSection = ref('')
+let prefersReducedMotion = false
+
+const sectionTotal = computed(() =>
+  navGroups.value.reduce((total, group) => total + group.items.length, 0),
+)
+
+const categoryIcon: Record<string, string> = {
+  高级组件: 'star',
+  页面模板: 'layers',
+  基础组件: 'grid',
+  数据与导航: 'chart',
+  反馈与浮层: 'bell',
+  业务组件: 'user',
+  上传与媒体: 'image',
+}
+
+const navCategoryRules: { name: string; match: RegExp }[] = [
+  { name: '高级组件', match: /^高级组件/ },
+  { name: '页面模板', match: /^(Form|PageHeader)/ },
+  { name: '基础组件', match: /^(Button|Input|Textarea|Tag|Badge|Switch|Checkbox|Radio|Select|Avatar|Card|Divider|Grid|Progress|Skeleton|Empty)/ },
+  { name: '数据与导航', match: /^(Table|List|Tabs|Pagination|Breadcrumb|Calendar)/ },
+  { name: '反馈与浮层', match: /^(Dialog|Drawer|Toast|Tooltip|Popover|Loading)/ },
+  { name: '业务组件', match: /^(ProfileCard|Login|Register|Profile|ProductCard|TodoTask|TopNav|BottomTab)/ },
+  { name: '上传与媒体', match: /^(FileUpload|ImageUpload|VideoPlayer|ImageGallery|Weather|ImageCarousel|PdfViewer|MarkdownViewer|MusicPlayer)/ },
+]
+
+const commandItems = computed<CommandEntry[]>(() => {
+  const navEntries: CommandEntry[] = navGroups.value.flatMap((group) =>
+    group.items.map((item) => ({
+      id: `nav-${item.id}`,
+      label: item.label,
+      description: `跳转到「${group.name}」· ${item.label} 演示`,
+      group: '组件导航',
+      icon: categoryIcon[group.name] || 'grid',
+      keywords: [group.name, item.label],
+      target: item.id,
+    })),
+  )
+  const actions: CommandEntry[] = [
+    {
+      id: 'action-theme',
+      label: theme.value === 'dark' ? '切换到浅色模式' : '切换到深色模式',
+      description: '切换演示页面主题',
+      group: '快捷操作',
+      icon: theme.value === 'dark' ? 'sun' : 'moon',
+      keywords: ['theme', 'dark', 'light', '主题', '深色', '浅色'],
+      action: 'theme',
+    },
+    {
+      id: 'action-dialog',
+      label: '打开对话框',
+      description: '演示 Dialog 组件与焦点管理',
+      group: '快捷操作',
+      icon: 'box',
+      keywords: ['dialog', 'modal', '弹窗'],
+      action: 'dialog',
+    },
+    {
+      id: 'action-fixed-tab',
+      label: fixedTabVisible.value ? '隐藏 Fixed BottomTab' : '显示 Fixed BottomTab',
+      description: '切换底部固定导航演示',
+      group: '快捷操作',
+      icon: 'home',
+      keywords: ['bottomtab', 'fixed', '底部导航'],
+      action: 'fixed-tab',
+    },
+    {
+      id: 'action-top',
+      label: '回到顶部',
+      description: '滚动到页面顶部',
+      group: '快捷操作',
+      icon: 'arrow-left',
+      keywords: ['top', '回到顶部'],
+      action: 'top',
+    },
+  ]
+  return [...navEntries, ...actions]
+})
+
+function setupNavigation() {
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('.demo-section'))
+  const groups: NavGroup[] = []
+  sections.forEach((section, index) => {
+    const id = `nk-section-${index}`
+    section.id = id
+    const heading = section.querySelector('h2')
+    const label = (heading?.firstChild?.textContent || heading?.textContent || `区块 ${index + 1}`).trim()
+    const category = navCategoryRules.find((rule) => rule.match.test(label))?.name || '其他'
+    let group = groups.find((item) => item.name === category)
+    if (!group) {
+      group = { name: category, items: [] }
+      groups.push(group)
+    }
+    group.items.push({ id, label })
+  })
+  const order = [...navCategoryRules.map((rule) => rule.name), '其他']
+  groups.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name))
+  navGroups.value = groups
+  activeSection.value = sections[0]?.id || ''
+}
+
+function onWindowScroll() {
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('.demo-section'))
+  if (!sections.length) return
+  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+    activeSection.value = sections[sections.length - 1].id
+    return
+  }
+  let current = sections[0].id
+  for (const section of sections) {
+    const rect = section.getBoundingClientRect()
+    if (rect.top <= 150) current = section.id
+    else break
+  }
+  activeSection.value = current
+}
+
+function scrollToSection(id: string) {
+  const target = document.getElementById(id)
+  if (!target) return
+  activeSection.value = id
+  target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' })
+}
+
+function scrollToFirstSection() {
+  const first = navGroups.value[0]?.items[0]?.id
+  if (first) scrollToSection(first)
+}
+
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' })
+}
+
+function onCommandSelect(item: any) {
+  if (item.action === 'theme') {
+    toggleTheme()
+    return
+  }
+  if (item.action === 'dialog') {
+    dlgOpen.value = true
+    return
+  }
+  if (item.action === 'fixed-tab') {
+    fixedTabVisible.value = !fixedTabVisible.value
+    return
+  }
+  if (item.action === 'top') {
+    scrollToTop()
+    return
+  }
+  if (item.target) scrollToSection(item.target)
+}
+
+onMounted(() => {
+  prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+  setupNavigation()
+  window.addEventListener('scroll', onWindowScroll, { passive: true })
+  onWindowScroll()
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onWindowScroll)
+})
 </script>
 
 <style lang="scss">
+.app-shell {
+  min-height: 100vh;
+  color: $nk-color-neutral-800;
+  background:
+    radial-gradient(1100px 520px at 85% -10%, color-mix(in srgb, $nk-color-primary-500 10%, transparent), transparent 65%),
+    radial-gradient(900px 480px at -10% 8%, color-mix(in srgb, $nk-color-accent 7%, transparent), transparent 60%),
+    $nk-color-neutral-50;
+  transition: color 0.3s, background-color 0.3s;
+}
+
+.app-topbar {
+  position: sticky;
+  top: 0;
+  z-index: $nk-z-sticky;
+  border-bottom: 1px solid color-mix(in srgb, $nk-color-neutral-200 80%, transparent);
+  background: color-mix(in srgb, $nk-color-neutral-0 82%, transparent);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+
+  &__inner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: 1520px;
+    height: 56px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  &__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    cursor: pointer;
+    color: $nk-color-neutral-900;
+    flex-shrink: 0;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+}
+
+.app-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, $nk-color-primary-500, $nk-color-accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  box-shadow: 0 4px 12px color-mix(in srgb, $nk-color-primary-500 28%, transparent);
+}
+
+.app-brand-text {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+
+  span {
+    margin-left: 2px;
+    font-weight: 500;
+    color: $nk-color-neutral-500;
+    font-size: 12px;
+  }
+}
+
+.app-search-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  max-width: 440px;
+  height: 34px;
+  margin: 0 auto;
+  padding: 0 10px 0 12px;
+  border: 1px solid color-mix(in srgb, $nk-color-neutral-300 70%, transparent);
+  border-radius: $nk-radius-full;
+  background: color-mix(in srgb, $nk-color-neutral-50 75%, $nk-color-neutral-0);
+  color: $nk-color-neutral-500;
+  font-family: inherit;
+  font-size: $nk-font-size-sm;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, $nk-color-primary-500 45%, $nk-color-neutral-300);
+    background: $nk-color-neutral-0;
+    color: $nk-color-neutral-700;
+  }
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  kbd {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 6px;
+    border: 1px solid color-mix(in srgb, $nk-color-neutral-300 70%, transparent);
+    border-radius: $nk-radius-sm;
+    background: $nk-color-neutral-0;
+    color: $nk-color-neutral-400;
+    font-family: $nk-font-family-mono;
+    font-size: 10px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+}
+
+.app-version {
+  font-size: $nk-font-size-xs;
+  color: $nk-color-neutral-400;
+  white-space: nowrap;
+}
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid color-mix(in srgb, $nk-color-neutral-300 70%, transparent);
+  border-radius: $nk-radius-full;
+  background: $nk-color-neutral-0;
+  cursor: pointer;
+  color: $nk-color-neutral-700;
+  transition: all $nk-duration-fast $nk-easing-ease;
+
+  &:hover {
+    background: $nk-color-neutral-100;
+    color: $nk-color-neutral-900;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $nk-color-primary-500;
+    outline-offset: 2px;
+  }
+}
+
 .app {
   width: 100%;
-  max-width: 1400px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: $nk-spacing-3xl $nk-spacing-lg;
+  padding: 28px 20px 64px;
   transition: color 0.3s, background-color 0.3s;
 
   @media (min-width: 1920px) {
@@ -931,53 +1459,324 @@ function onListItemClick(item: any, index: number) {
   }
 
   @media (max-width: 640px) {
-    padding: $nk-spacing-xl $nk-spacing-md;
+    padding: 16px 12px 48px;
   }
 }
 
-.app-header {
-  margin-bottom: $nk-spacing-2xl;
+.app-hero {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 24px;
+  padding: 40px 44px;
+  border: 1px solid color-mix(in srgb, $nk-color-primary-500 22%, $nk-color-neutral-200);
+  border-radius: 24px;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, $nk-color-primary-500 11%, $nk-color-neutral-0) 0%, $nk-color-neutral-0 46%, color-mix(in srgb, $nk-color-accent 10%, $nk-color-neutral-0) 100%);
+  box-shadow: 0 20px 60px color-mix(in srgb, #0f172a 8%, transparent);
 
-  &__inner {
+  &__glow {
+    position: absolute;
+    top: -220px;
+    right: -120px;
+    width: 440px;
+    height: 440px;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, $nk-color-primary-500 32%, transparent), transparent 66%);
+    pointer-events: none;
+  }
+
+  &__content {
+    position: relative;
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: $nk-spacing-md;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 760px;
   }
 
-  h1 { font-size: $nk-font-size-3xl; }
-  p { color: $nk-color-neutral-500; margin-top: $nk-spacing-sm; }
-}
+  &__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    align-self: flex-start;
+    font-size: $nk-font-size-xs;
+    font-weight: $nk-font-weight-semibold;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $nk-color-primary-600;
+  }
 
-.theme-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid $nk-color-neutral-200;
-  border-radius: $nk-radius-full;
-  background: $nk-color-neutral-0;
-  cursor: pointer;
-  color: $nk-color-neutral-700;
-  transition: all $nk-duration-fast $nk-easing-ease;
+  &__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: $nk-radius-full;
+    background: $nk-color-primary-500;
+    box-shadow: 0 0 0 4px color-mix(in srgb, $nk-color-primary-500 18%, transparent);
+  }
 
-  &:hover {
-    background: $nk-color-neutral-100;
+  h1 {
+    margin: 0;
+    font-size: clamp(28px, 4vw, 44px);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    font-weight: 700;
     color: $nk-color-neutral-900;
   }
+
+  p {
+    margin: 0;
+    max-width: 660px;
+    font-size: $nk-font-size-base;
+    line-height: 1.75;
+    color: $nk-color-neutral-600;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 20px;
+    border-top: 1px solid color-mix(in srgb, $nk-color-neutral-300 45%, transparent);
+  }
+
+  &__stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    strong {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: $nk-color-neutral-900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    span {
+      font-size: $nk-font-size-xs;
+      color: $nk-color-neutral-500;
+    }
+  }
+
+  @media (max-width: 640px) {
+    padding: 24px 20px;
+    border-radius: 18px;
+
+    &__stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
+.app-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+.app-nav {
+  position: sticky;
+  top: 76px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 100px);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, $nk-color-neutral-200 85%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, $nk-color-neutral-0 88%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 14px 9px;
+    flex-shrink: 0;
+  }
+
+  &__title {
+    font-size: $nk-font-size-xs;
+    font-weight: $nk-font-weight-semibold;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $nk-color-neutral-500;
+  }
+
+  &__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: $nk-radius-full;
+    background: color-mix(in srgb, $nk-color-primary-500 12%, transparent);
+    color: $nk-color-primary-600;
+    font-size: 10px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 8px 12px;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, $nk-color-neutral-400 45%, transparent) transparent;
+
+    &::-webkit-scrollbar { width: 5px; }
+    &::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, $nk-color-neutral-400 45%, transparent);
+      border-radius: $nk-radius-full;
+    }
+  }
+
+  &__group + &__group {
+    margin-top: 8px;
+  }
+
+  &__group-title {
+    padding: 7px 8px 3px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $nk-color-neutral-400;
+  }
+
+  &__link {
+    display: block;
+    padding: 6px 10px;
+    border-radius: $nk-radius-md;
+    color: $nk-color-neutral-600;
+    font-size: $nk-font-size-sm;
+    line-height: 1.45;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background 0.16s ease, color 0.16s ease;
+
+    &:hover {
+      background: $nk-color-neutral-100;
+      color: $nk-color-neutral-900;
+    }
+
+    &--active {
+      background: color-mix(in srgb, $nk-color-primary-500 12%, transparent);
+      color: $nk-color-primary-600;
+      font-weight: $nk-font-weight-semibold;
+      box-shadow: inset 2px 0 0 $nk-color-primary-500;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    position: sticky;
+    top: 56px;
+    z-index: $nk-z-sticky - 1;
+    flex-direction: row;
+    align-items: center;
+    max-height: none;
+    overflow-x: auto;
+    padding: 5px 8px;
+    border-radius: 12px;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar { display: none; }
+
+    &__head {
+      display: none;
+    }
+
+    &__scroll {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow: visible;
+      padding: 0;
+    }
+
+    &__group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+
+      & + & {
+        margin-top: 0;
+        padding-left: 8px;
+        border-left: 1px solid color-mix(in srgb, $nk-color-neutral-300 60%, transparent);
+        margin-left: 4px;
+      }
+    }
+
+    &__group-title {
+      display: none;
+    }
+
+    &__link {
+      padding: 5px 10px;
+      border-radius: $nk-radius-full;
+
+      &--active {
+        box-shadow: none;
+      }
+    }
+  }
+}
+
+.app-main {
+  min-width: 0;
 }
 
 .demo-section {
-  margin-bottom: $nk-spacing-2xl;
-  padding: $nk-spacing-xl;
-  border: 1px solid $nk-color-neutral-200;
-  border-radius: $nk-radius-md;
+  scroll-margin-top: 86px;
+  margin-bottom: 24px;
+  padding: 24px;
+  border: 1px solid color-mix(in srgb, $nk-color-neutral-200 90%, transparent);
+  border-radius: 16px;
   background: $nk-color-neutral-0;
-  transition: all 0.3s;
+  box-shadow: 0 1px 2px color-mix(in srgb, #0f172a 4%, transparent);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, $nk-color-neutral-300 80%, transparent);
+  }
+
+  &--advanced {
+    border-color: color-mix(in srgb, $nk-color-primary-500 24%, $nk-color-neutral-200);
+    background: linear-gradient(180deg, color-mix(in srgb, $nk-color-primary-500 4%, $nk-color-neutral-0), $nk-color-neutral-0 180px);
+  }
+
+  &__lead {
+    margin: -6px 0 18px;
+    font-size: $nk-font-size-sm;
+    line-height: 1.65;
+    color: $nk-color-neutral-500;
+  }
+
+  @media (max-width: 1024px) {
+    scroll-margin-top: 118px;
+  }
 
   @media (max-width: 640px) {
-    padding: $nk-spacing-lg;
+    padding: 16px;
+    border-radius: 14px;
+    scroll-margin-top: 112px;
   }
 
   h2 {
@@ -987,6 +1786,61 @@ function onListItemClick(item: any, index: number) {
     flex-wrap: wrap;
     align-items: center;
     gap: $nk-spacing-sm;
+    color: $nk-color-neutral-900;
+  }
+}
+
+.demo-subtitle {
+  margin: 0 0 14px;
+  font-size: $nk-font-size-base;
+  font-weight: $nk-font-weight-semibold;
+  color: $nk-color-neutral-800;
+}
+
+.demo-stack-gap {
+  height: 24px;
+}
+
+.command-demo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 1px solid color-mix(in srgb, $nk-color-primary-500 20%, $nk-color-neutral-200);
+  border-radius: 14px;
+  background: linear-gradient(135deg, color-mix(in srgb, $nk-color-primary-500 8%, $nk-color-neutral-0), color-mix(in srgb, $nk-color-accent 6%, $nk-color-neutral-0));
+
+  &__text {
+    min-width: 0;
+
+    strong {
+      display: block;
+      font-size: $nk-font-size-base;
+      color: $nk-color-neutral-900;
+    }
+
+    p {
+      margin: 4px 0 0;
+      font-size: $nk-font-size-sm;
+      line-height: 1.65;
+      color: $nk-color-neutral-600;
+    }
+  }
+
+  &__kbd {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 6px;
+    border: 1px solid color-mix(in srgb, $nk-color-neutral-300 75%, transparent);
+    border-radius: $nk-radius-sm;
+    background: $nk-color-neutral-0;
+    color: $nk-color-neutral-600;
+    font-family: $nk-font-family-mono;
+    font-size: 10px;
+    line-height: 1;
   }
 }
 
@@ -996,11 +1850,46 @@ function onListItemClick(item: any, index: number) {
 }
 
 .grid-box {
-  background: $nk-color-primary-100;
+  background: color-mix(in srgb, $nk-color-primary-500 12%, $nk-color-neutral-0);
   color: $nk-color-primary-600;
+  border: 1px solid color-mix(in srgb, $nk-color-primary-500 18%, transparent);
   text-align: center;
-  padding: $nk-spacing-lg;
-  border-radius: $nk-radius-sm;
+  padding: 14px;
+  border-radius: 10px;
   font-weight: $nk-font-weight-medium;
+  font-size: $nk-font-size-sm;
+}
+
+@media (max-width: 640px) {
+  .app-topbar__inner {
+    gap: 8px;
+    height: 52px;
+    padding: 0 12px;
+  }
+
+  .app-brand-text span {
+    display: none;
+  }
+
+  .app-search-trigger {
+    width: 34px;
+    flex: 0 0 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+
+    &__text,
+    kbd {
+      display: none;
+    }
+  }
+
+  .app-nav {
+    top: 52px;
+  }
+
+  .app-version {
+    display: none;
+  }
 }
 </style>

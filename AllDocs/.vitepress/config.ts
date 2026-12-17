@@ -97,6 +97,15 @@ export default defineConfig({
           ],
         },
         {
+          text: '高级组件',
+          items: [
+            { text: 'StatisticCard 统计卡片', link: '/components/statistic-card' },
+            { text: 'Steps 步骤条', link: '/components/steps' },
+            { text: 'Timeline 时间线', link: '/components/timeline' },
+            { text: 'CommandPalette 命令面板', link: '/components/command-palette' },
+          ],
+        },
+        {
           text: '业务组件',
           items: [
           { text: 'Login 登录表单', link: '/components/login' },
