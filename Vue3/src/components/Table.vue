@@ -281,6 +281,11 @@ defineExpose({
   background: $nk-color-neutral-0;
   overflow: hidden;
 
+  input[type='checkbox'] {
+    accent-color: $nk-color-primary-500;
+    cursor: pointer;
+  }
+
   &__select-all {
     display: none;
     padding: $nk-spacing-sm $nk-spacing-md;

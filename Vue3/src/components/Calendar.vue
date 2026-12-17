@@ -160,6 +160,11 @@ $sizes: (
     color: $nk-color-neutral-600;
 
     &:hover { color: $nk-color-primary-500; border-color: $nk-color-primary-500; }
+
+    &:focus-visible {
+      outline: 2px solid $nk-color-primary-500;
+      outline-offset: 1px;
+    }
   }
 
   &--sm &__arrow { width: 24px; height: 24px; }
@@ -205,7 +210,7 @@ $sizes: (
     }
 
     &--selected {
-      background: $nk-color-primary-500;
+      background: $nk-fill-primary;
       color: $nk-color-on-primary;
     }
 

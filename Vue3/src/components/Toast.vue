@@ -302,15 +302,15 @@ onUnmounted(() => {
     height: 2px;
     width: 100%;
     transform-origin: left center;
-    background: linear-gradient(90deg, var(--nk-color-primary-500), var(--nk-color-accent));
+    background: $nk-fill-info;
     animation-name: nk-toast-progress;
     animation-timing-function: linear;
     animation-fill-mode: forwards;
 
-    .nk-toast--info & { background: $nk-color-info; }
-    .nk-toast--success & { background: $nk-color-success; }
-    .nk-toast--warning & { background: $nk-color-warning; }
-    .nk-toast--error & { background: $nk-color-error; }
+    .nk-toast--info & { background: $nk-fill-info; }
+    .nk-toast--success & { background: $nk-fill-success; }
+    .nk-toast--warning & { background: $nk-fill-warning; }
+    .nk-toast--error & { background: $nk-fill-danger; }
     .nk-toast--paused & { animation-play-state: paused; }
   }
 

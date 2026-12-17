@@ -75,11 +75,15 @@ $sizes: (
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1.5px solid $nk-color-neutral-300;
+    border: 1.5px solid color-mix(in srgb, $nk-color-neutral-400 82%, $nk-color-neutral-300);
     border-radius: 50%;
     background: $nk-color-neutral-0;
     transition: all $nk-duration-fast;
     flex-shrink: 0;
+  }
+
+  &:hover:not(&--disabled) &__circle {
+    border-color: $nk-color-primary-500;
   }
 
   &--checked &__circle {

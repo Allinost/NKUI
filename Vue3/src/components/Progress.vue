@@ -72,6 +72,7 @@ const dashOffset = computed(() => circumference * (1 - Math.max(0, Math.min(100,
   display: flex;
   align-items: center;
   gap: $nk-spacing-sm;
+  width: 100%;
 
   &__track {
     flex: 1;
@@ -84,12 +85,12 @@ const dashOffset = computed(() => circumference * (1 - Math.max(0, Math.min(100,
     height: 100%;
     border-radius: 99px;
     transition: width 0.4s ease;
-    background: $nk-color-primary-500;
+    background: $nk-fill-primary;
   }
 
-  &__bar--success { background: $nk-color-success; }
-  &__bar--exception { background: $nk-color-error; }
-  &__bar--warning { background: $nk-color-warning; }
+  &__bar--success { background: $nk-fill-success; }
+  &__bar--exception { background: $nk-fill-danger; }
+  &__bar--warning { background: $nk-fill-warning; }
 
   &__text {
     flex-shrink: 0;
@@ -127,11 +128,11 @@ const dashOffset = computed(() => circumference * (1 - Math.max(0, Math.min(100,
   justify-content: center;
 
   svg { display: block; }
-  color: $nk-color-primary-500;
+  color: $nk-fill-primary;
 
-  &--success { color: $nk-color-success; }
-  &--exception { color: $nk-color-error; }
-  &--warning { color: $nk-color-warning; }
+  &--success { color: $nk-fill-success; }
+  &--exception { color: $nk-fill-danger; }
+  &--warning { color: $nk-fill-warning; }
 
   &__text {
     position: absolute;

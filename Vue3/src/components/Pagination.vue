@@ -169,10 +169,15 @@ $sizes: (
       background: color-mix(in srgb, $nk-color-primary-500 8%, transparent);
     }
 
+    &:focus-visible {
+      outline: 2px solid $nk-color-primary-500;
+      outline-offset: 1px;
+    }
+
     &--active {
       background: $nk-fill-primary;
       color: $nk-color-on-primary;
-      border-color: $nk-color-primary-600;
+      border-color: transparent;
       box-shadow: 0 2px 8px color-mix(in srgb, $nk-color-primary-500 25%, transparent);
     }
 

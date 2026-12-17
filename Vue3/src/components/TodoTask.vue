@@ -153,9 +153,9 @@ function onClick(e: MouseEvent) {
     color: transparent;
 
     &--checked {
-      background: $nk-color-primary-500;
-      border-color: $nk-color-primary-500;
-      color: #fff;
+      background: $nk-fill-primary;
+      border-color: transparent;
+      color: $nk-color-on-primary;
     }
   }
 

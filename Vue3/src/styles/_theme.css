@@ -14,6 +14,15 @@
   --nk-blur-lg: 16px;
   --nk-fill-primary: var(--nk-color-primary-500);
   --nk-fill-accent: var(--nk-color-accent);
+  --nk-fill-success: var(--nk-color-success);
+  --nk-fill-warning: var(--nk-color-warning);
+  --nk-fill-danger: var(--nk-color-error);
+  --nk-fill-info: var(--nk-color-info);
+  --nk-fill-neutral: var(--nk-color-neutral-800);
+  --nk-color-control-thumb: #FFFFFF;
+  --nk-tooltip-bg: #212121;
+  --nk-tooltip-color: #FFFFFF;
+  --nk-tooltip-border: transparent;
 
   /* Scrollbar & native controls */
   --nk-scrollbar-track: transparent;
@@ -96,55 +105,69 @@
   --nk-glass-bg: rgba(18, 18, 18, 0.78);
   --nk-glass-border: rgba(148, 163, 184, 0.22);
 
-  --nk-color-primary-50:   #1A237E;
-  --nk-color-primary-100:  #283593;
-  --nk-color-primary-200:  #303F9F;
-  --nk-color-primary-300:  #3949AB;
-  --nk-color-primary-400:  #5C6BC0;
-  --nk-color-primary-500:  #90CAF9;
-  --nk-color-primary-600:  #64B5F6;
-  --nk-color-primary-700:  #42A5F5;
-  --nk-color-primary-800:  #2196F3;
-  --nk-color-primary-900:  #1E88E5;
+  /* Dark solid fills: deeper, desaturated surfaces with light foreground */
+  --nk-fill-primary: #2563EB;
+  --nk-fill-accent: #7A2569;
+  --nk-fill-success: #15803D;
+  --nk-fill-warning: #B45309;
+  --nk-fill-danger: #DC2626;
+  --nk-fill-info: #0369A1;
+  --nk-fill-neutral: #3F3F46;
+  --nk-color-control-thumb: #FFFFFF;
+  --nk-tooltip-bg: #26262B;
+  --nk-tooltip-color: #F4F4F5;
+  --nk-tooltip-border: rgba(148, 163, 184, 0.24);
 
-  --nk-color-primary-500-rgb: 144, 202, 249;
-  --nk-color-primary-600-rgb: 100, 181, 246;
+  /* Primary accent scale (dark): 50-300 are deep tints, 400+ are readable accents */
+  --nk-color-primary-50:   #172554;
+  --nk-color-primary-100:  #1E3A8A;
+  --nk-color-primary-200:  #1E40AF;
+  --nk-color-primary-300:  #1D4ED8;
+  --nk-color-primary-400:  #3B82F6;
+  --nk-color-primary-500:  #60A5FA;
+  --nk-color-primary-600:  #7DB8FA;
+  --nk-color-primary-700:  #A7CBFB;
+  --nk-color-primary-800:  #C7DFFC;
+  --nk-color-primary-900:  #E3F0FE;
+
+  --nk-color-primary-500-rgb: 96, 165, 250;
+  --nk-color-primary-600-rgb: 125, 184, 250;
 
   --nk-color-neutral-0:    #121212;
   --nk-color-neutral-50:   #1A1A1A;
-  --nk-color-neutral-100:  #1E1E1E;
-  --nk-color-neutral-200:  #2C2C2C;
-  --nk-color-neutral-300:  #333333;
-  --nk-color-neutral-400:  #424242;
-  --nk-color-neutral-500:  #616161;
-  --nk-color-neutral-600:  #757575;
-  --nk-color-neutral-700:  #9E9E9E;
-  --nk-color-neutral-800:  #BDBDBD;
-  --nk-color-neutral-900:  #E0E0E0;
+  --nk-color-neutral-100:  #202020;
+  --nk-color-neutral-200:  #2E2E2E;
+  --nk-color-neutral-300:  #3D3D3D;
+  --nk-color-neutral-400:  #737373;
+  --nk-color-neutral-500:  #909090;
+  --nk-color-neutral-600:  #A8A8A8;
+  --nk-color-neutral-700:  #BFBFBF;
+  --nk-color-neutral-800:  #D6D6D6;
+  --nk-color-neutral-900:  #EBEBEB;
   --nk-color-neutral-1000: #FFFFFF;
 
-  --nk-color-accent: #c084b6;
-  --nk-color-accent-light: #a84b94;
-  --nk-color-accent-dark: #8b2b7a;
-  --nk-color-accent-gradient: linear-gradient(135deg, #a84b94, #8b2b7a);
+  --nk-color-accent: #C084B6;
+  --nk-color-accent-light: #D6A4CB;
+  --nk-color-accent-dark: #8B2B7A;
+  --nk-color-accent-gradient: linear-gradient(135deg, #A84B94, #8B2B7A);
 
-  --nk-color-success: #81C784;
-  --nk-color-warning: #FFB74D;
-  --nk-color-error:   #E57373;
-  --nk-color-info:    #64B5F6;
+  --nk-color-success: #4ADE80;
+  --nk-color-warning: #FBBF24;
+  --nk-color-error:   #F87171;
+  --nk-color-info:    #38BDF8;
 
-  --nk-color-success-rgb: 129, 199, 132;
-  --nk-color-warning-rgb: 255, 183, 77;
-  --nk-color-error-rgb:   229, 115, 115;
-  --nk-color-info-rgb:    100, 181, 246;
+  --nk-color-success-rgb: 74, 222, 128;
+  --nk-color-warning-rgb: 251, 191, 36;
+  --nk-color-error-rgb:   248, 113, 113;
+  --nk-color-info-rgb:    56, 189, 248;
 
-  --nk-color-on-primary: #121212;
-  --nk-color-on-success: #121212;
-  --nk-color-on-warning: #121212;
-  --nk-color-on-error: #121212;
-  --nk-color-on-info: #121212;
-  --nk-color-on-accent: #121212;
-  --nk-color-on-neutral: #121212;
+  --nk-color-on-primary: #FFFFFF;
+  --nk-color-on-success: #FFFFFF;
+  --nk-color-on-warning: #FFFFFF;
+  --nk-color-on-error: #FFFFFF;
+  --nk-color-on-info: #FFFFFF;
+  --nk-color-on-accent: #FFFFFF;
+  --nk-color-on-neutral: #FFFFFF;
 
   --nk-toast-bg-rgb: 255, 255, 255;
   --nk-toast-text: #212121;

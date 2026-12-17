@@ -58,12 +58,12 @@ $sizes: (
 );
 
 $types: (
-  'primary': (bg: $nk-color-primary-500, on: $nk-color-on-primary),
-  'success': (bg: $nk-color-success, on: $nk-color-on-success),
-  'warning': (bg: $nk-color-warning, on: $nk-color-on-warning),
-  'danger': (bg: $nk-color-error, on: $nk-color-on-error),
-  'neutral': (bg: $nk-color-neutral-800, on: $nk-color-on-neutral),
-  'accent': (bg: $nk-color-accent, on: $nk-color-on-accent),
+  'primary': (color: $nk-color-primary-500, fill: $nk-fill-primary, on: $nk-color-on-primary),
+  'success': (color: $nk-color-success, fill: $nk-fill-success, on: $nk-color-on-success),
+  'warning': (color: $nk-color-warning, fill: $nk-fill-warning, on: $nk-color-on-warning),
+  'danger': (color: $nk-color-error, fill: $nk-fill-danger, on: $nk-color-on-error),
+  'neutral': (color: $nk-color-neutral-800, fill: $nk-fill-neutral, on: $nk-color-on-neutral),
+  'accent': (color: $nk-color-accent, fill: $nk-fill-accent, on: $nk-color-on-accent),
 );
 
 .nk-btn {
@@ -117,19 +117,20 @@ $types: (
   }
 
   @each $type, $map in $types {
-    $color: map.get($map, bg);
+    $color: map.get($map, color);
+    $fill: map.get($map, fill);
     $on-color: map.get($map, on);
 
     &--#{$type} {
       &.nk-btn--solid {
-        background: linear-gradient(180deg, color-mix(in srgb, $color 88%, white), $color);
+        background: $fill;
         color: $on-color;
-        border-color: color-mix(in srgb, $color 82%, black);
+        border-color: transparent;
         box-shadow: 0 1px 2px color-mix(in srgb, $color 22%, transparent);
 
         &:hover:not(:disabled) {
-          filter: brightness(0.96);
-          box-shadow: 0 4px 12px color-mix(in srgb, $color 24%, transparent);
+          filter: brightness(0.95) saturate(1.04);
+          box-shadow: 0 4px 12px color-mix(in srgb, $color 26%, transparent);
         }
         &:active:not(:disabled) {
           filter: brightness(0.9);
@@ -170,18 +171,10 @@ $types: (
         padding-inline: 4px;
 
         &:hover:not(:disabled) {
-          color: color-mix(in srgb, $color 80%, black);
+          color: color-mix(in srgb, $color 82%, $nk-color-neutral-900);
         }
       }
     }
-  }
-
-  &--primary.nk-btn--solid {
-    background: $nk-fill-primary;
-  }
-
-  &--accent.nk-btn--solid {
-    background: $nk-fill-accent;
   }
 
   &__spinner {

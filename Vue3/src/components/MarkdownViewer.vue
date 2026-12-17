@@ -124,7 +124,7 @@ const rendered = computed(() => {
     :deep(blockquote) {
       margin: 0.5em 0;
       padding: 0.5em 1em;
-      border-left: 4px solid $nk-color-primary-300;
+      border-left: 4px solid $nk-color-primary-400;
       background: $nk-color-neutral-50;
       color: $nk-color-neutral-700;
     }

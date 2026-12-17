@@ -246,8 +246,8 @@ function go(item: StepItem, index: number) {
   }
 
   &__item--error &__indicator {
-    border-color: $nk-color-error;
-    background: $nk-color-error;
+    border-color: transparent;
+    background: $nk-fill-danger;
     color: $nk-color-on-error;
   }
 

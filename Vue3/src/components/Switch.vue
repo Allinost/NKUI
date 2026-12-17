@@ -66,12 +66,13 @@ $sizes: (
     display: inline-block;
     flex-shrink: 0;
     border-radius: $nk-radius-full;
-    background: $nk-color-neutral-300;
+    background: color-mix(in srgb, $nk-color-neutral-500 42%, $nk-color-neutral-200);
+    box-shadow: inset 0 1px 2px color-mix(in srgb, $nk-color-neutral-1000 10%, transparent);
     transition: background $nk-duration-fast $nk-easing-ease;
   }
 
   &--checked &__track {
-    background: $nk-color-primary-500;
+    background: $nk-fill-primary;
   }
 
   &__thumb {
@@ -79,8 +80,8 @@ $sizes: (
     top: 2px;
     left: 2px;
     border-radius: 50%;
-    background: $nk-color-neutral-0;
-    box-shadow: $nk-shadow-sm;
+    background: $nk-color-control-thumb;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24);
     transition: left $nk-duration-fast $nk-easing-ease;
   }
 

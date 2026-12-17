@@ -403,7 +403,7 @@ watch(() => props.src, () => {
       height: 12px;
       margin-top: -4px;
       border-radius: $nk-radius-full;
-      background: $nk-color-neutral-0;
+      background: $nk-color-control-thumb;
       border: 2px solid $nk-color-primary-500;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
       transition: transform 0.15s ease;
@@ -429,7 +429,7 @@ watch(() => props.src, () => {
       width: 10px;
       height: 10px;
       border-radius: $nk-radius-full;
-      background: $nk-color-neutral-0;
+      background: $nk-color-control-thumb;
       border: 2px solid $nk-color-primary-500;
     }
 

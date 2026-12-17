@@ -66,16 +66,20 @@ $sizes: (
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1.5px solid $nk-color-neutral-300;
+    border: 1.5px solid color-mix(in srgb, $nk-color-neutral-400 82%, $nk-color-neutral-300);
     border-radius: $nk-radius-sm;
     background: $nk-color-neutral-0;
     transition: all $nk-duration-fast;
     flex-shrink: 0;
   }
 
-  &--checked &__box {
-    background: $nk-color-primary-500;
+  &:hover:not(&--disabled):not(&--checked) &__box {
     border-color: $nk-color-primary-500;
+  }
+
+  &--checked &__box {
+    background: $nk-fill-primary;
+    border-color: transparent;
   }
 
   &__icon {

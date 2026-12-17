@@ -97,6 +97,15 @@ $nk-blur-lg: var(--nk-blur-lg);
 // Theme-aware fill tokens (solid color or configured gradient)
 $nk-fill-primary: var(--nk-fill-primary);
 $nk-fill-accent: var(--nk-fill-accent);
+$nk-fill-success: var(--nk-fill-success);
+$nk-fill-warning: var(--nk-fill-warning);
+$nk-fill-danger: var(--nk-fill-danger);
+$nk-fill-info: var(--nk-fill-info);
+$nk-fill-neutral: var(--nk-fill-neutral);
+$nk-color-control-thumb: var(--nk-color-control-thumb);
+$nk-tooltip-bg: var(--nk-tooltip-bg);
+$nk-tooltip-color: var(--nk-tooltip-color);
+$nk-tooltip-border: var(--nk-tooltip-border);
 
 // Z-index (unchanged)
 $nk-z-dropdown: 1000;

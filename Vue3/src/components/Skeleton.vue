@@ -46,7 +46,7 @@ withDefaults(defineProps<{
   &--animated &__line,
   &--animated &__avatar,
   &--animated &__image {
-    background: linear-gradient(90deg, $nk-color-neutral-100 25%, $nk-color-neutral-200 50%, $nk-color-neutral-100 75%);
+    background: linear-gradient(90deg, $nk-color-neutral-200 25%, $nk-color-neutral-300 50%, $nk-color-neutral-200 75%);
     background-size: 200% 100%;
     animation: nk-skeleton-loading 1.5s ease infinite;
   }
@@ -54,7 +54,7 @@ withDefaults(defineProps<{
   &__line {
     height: 14px;
     border-radius: $nk-radius-sm;
-    background: $nk-color-neutral-100;
+    background: $nk-color-neutral-200;
   }
 
   &__paragraph {
@@ -65,7 +65,7 @@ withDefaults(defineProps<{
 
   &__avatar {
     border-radius: $nk-radius-sm;
-    background: $nk-color-neutral-100;
+    background: $nk-color-neutral-200;
 
     &--sm { width: 32px; height: 32px; }
     &--md { width: 40px; height: 40px; }
@@ -78,7 +78,7 @@ withDefaults(defineProps<{
     width: 100%;
     height: 200px;
     border-radius: $nk-radius-md;
-    background: $nk-color-neutral-100;
+    background: $nk-color-neutral-200;
   }
 }
 

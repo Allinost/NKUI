@@ -40,13 +40,13 @@ $sizes: (
 );
 
 $types: (
-  'primary': (bg: $nk-color-primary-500, on: $nk-color-on-primary),
-  'success': (bg: $nk-color-success, on: $nk-color-on-success),
-  'warning': (bg: $nk-color-warning, on: $nk-color-on-warning),
-  'danger': (bg: $nk-color-error, on: $nk-color-on-error),
-  'info': (bg: $nk-color-info, on: $nk-color-on-info),
-  'neutral': (bg: $nk-color-neutral-600, on: $nk-color-on-neutral),
-  'accent': (bg: $nk-color-accent, on: $nk-color-on-accent),
+  'primary': (color: $nk-color-primary-500, fill: $nk-fill-primary, on: $nk-color-on-primary),
+  'success': (color: $nk-color-success, fill: $nk-fill-success, on: $nk-color-on-success),
+  'warning': (color: $nk-color-warning, fill: $nk-fill-warning, on: $nk-color-on-warning),
+  'danger': (color: $nk-color-error, fill: $nk-fill-danger, on: $nk-color-on-error),
+  'info': (color: $nk-color-info, fill: $nk-fill-info, on: $nk-color-on-info),
+  'neutral': (color: $nk-color-neutral-600, fill: $nk-fill-neutral, on: $nk-color-on-neutral),
+  'accent': (color: $nk-color-accent, fill: $nk-fill-accent, on: $nk-color-on-accent),
 );
 
 .nk-tag {
@@ -69,22 +69,23 @@ $types: (
   }
 
   @each $type, $map in $types {
-    $color: map.get($map, bg);
+    $color: map.get($map, color);
+    $fill: map.get($map, fill);
     $on-color: map.get($map, on);
 
     &--#{$type} {
       &.nk-tag--solid {
-        background: $color;
+        background: $fill;
         color: $on-color;
       }
       &.nk-tag--outline {
         background: transparent;
-        color: color-mix(in srgb, $color 68%, $nk-color-neutral-900);
+        color: color-mix(in srgb, $color 78%, $nk-color-neutral-900);
         border: 1px solid color-mix(in srgb, $color 60%, $nk-color-neutral-300);
       }
       &.nk-tag--light {
         background: color-mix(in srgb, $color 14%, $nk-color-neutral-0);
-        color: color-mix(in srgb, $color 62%, $nk-color-neutral-900);
+        color: color-mix(in srgb, $color 78%, $nk-color-neutral-900);
       }
     }
   }

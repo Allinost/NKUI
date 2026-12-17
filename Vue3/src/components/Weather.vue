@@ -416,6 +416,56 @@ const builtinIcon = computed(() => {
   }
 }
 
+/* Dark mode: deeper, lower-luminance weather gradients to avoid glaring cards */
+:global([data-theme='dark'] .nk-weather--default) {
+  background: linear-gradient(135deg, #3730a3 0%, #4c1d95 100%);
+}
+
+:global([data-theme='dark'] .nk-weather--sunny) {
+  background: linear-gradient(135deg, #1e5b9a 0%, #0f7f9e 55%, #155e75 100%);
+}
+
+:global([data-theme='dark'] .nk-weather--cloudy) {
+  background: linear-gradient(135deg, #3b5268 0%, #4f6678 60%, #64788a 100%);
+}
+
+:global([data-theme='dark'] .nk-weather--overcast) {
+  background: linear-gradient(135deg, #394352 0%, #4a5568 60%, #5c6a7c 100%);
+}
+
+:global([data-theme='dark'] .nk-weather--rainy) {
+  background: linear-gradient(135deg, #1e3a5f 0%, #274e78 55%, #315f86 100%);
+}
+
+:global([data-theme='dark'] .nk-weather--snowy) {
+  background: linear-gradient(135deg, #2b3e52 0%, #3c556c 60%, #4d6a82 100%);
+  color: #F1F5F9;
+}
+
+:global([data-theme='dark'] .nk-weather--foggy) {
+  background: linear-gradient(135deg, #3f4b57 0%, #55636f 60%, #6b7a86 100%);
+  color: #F1F5F9;
+}
+
+:global([data-theme='dark'] .nk-weather--windy) {
+  background: linear-gradient(135deg, #2c4a5e 0%, #3d6075 60%, #4f7388 100%);
+}
+
+:global([data-theme='dark'] .nk-weather--hazy) {
+  background: linear-gradient(135deg, #6b4e25 0%, #856434 60%, #9c7a48 100%);
+}
+
+:global([data-theme='dark'] .nk-weather--snowy .nk-weather__meta-item),
+:global([data-theme='dark'] .nk-weather--foggy .nk-weather__meta-item) {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+:global([data-theme='dark'] .nk-weather--snowy .nk-weather__meta),
+:global([data-theme='dark'] .nk-weather--foggy .nk-weather__meta) {
+  border-top-color: rgba(255, 255, 255, 0.18);
+}
+
 @keyframes nk-weather-pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.5; }

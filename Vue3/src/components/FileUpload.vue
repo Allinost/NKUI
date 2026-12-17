@@ -140,7 +140,7 @@ function formatSize(bytes: number) {
     justify-content: center;
     gap: $nk-spacing-sm;
     cursor: pointer;
-    border: 2px dashed $nk-color-neutral-300;
+    border: 2px dashed color-mix(in srgb, $nk-color-neutral-400 65%, $nk-color-neutral-300);
     border-radius: $nk-radius-md;
     color: $nk-color-neutral-500;
     transition: all $nk-duration-fast;

@@ -102,7 +102,7 @@ function onError(e: Event) {
 .nk-avatar {
   --nk-avatar-size: 40px;
   --nk-avatar-icon: 20px;
-  --nk-avatar-color: #{$nk-color-primary-500};
+  --nk-avatar-color: #{$nk-fill-primary};
   --nk-avatar-on: #{$nk-color-on-primary};
 
   position: relative;
@@ -120,12 +120,12 @@ function onError(e: Event) {
   &--lg { --nk-avatar-size: 56px; --nk-avatar-icon: 24px; }
   &--xl { --nk-avatar-size: 80px; --nk-avatar-icon: 32px; }
 
-  &--tone-primary { --nk-avatar-color: #{$nk-color-primary-500}; --nk-avatar-on: #{$nk-color-on-primary}; }
-  &--tone-success { --nk-avatar-color: #{$nk-color-success}; --nk-avatar-on: #{$nk-color-on-success}; }
-  &--tone-warning { --nk-avatar-color: #{$nk-color-warning}; --nk-avatar-on: #{$nk-color-on-warning}; }
-  &--tone-danger { --nk-avatar-color: #{$nk-color-error}; --nk-avatar-on: #{$nk-color-on-error}; }
-  &--tone-info { --nk-avatar-color: #{$nk-color-info}; --nk-avatar-on: #{$nk-color-on-info}; }
-  &--tone-accent { --nk-avatar-color: #{$nk-color-accent}; --nk-avatar-on: #{$nk-color-on-accent}; }
+  &--tone-primary { --nk-avatar-color: #{$nk-fill-primary}; --nk-avatar-on: #{$nk-color-on-primary}; }
+  &--tone-success { --nk-avatar-color: #{$nk-fill-success}; --nk-avatar-on: #{$nk-color-on-success}; }
+  &--tone-warning { --nk-avatar-color: #{$nk-fill-warning}; --nk-avatar-on: #{$nk-color-on-warning}; }
+  &--tone-danger { --nk-avatar-color: #{$nk-fill-danger}; --nk-avatar-on: #{$nk-color-on-error}; }
+  &--tone-info { --nk-avatar-color: #{$nk-fill-info}; --nk-avatar-on: #{$nk-color-on-info}; }
+  &--tone-accent { --nk-avatar-color: #{$nk-fill-accent}; --nk-avatar-on: #{$nk-color-on-accent}; }
 
   &--circle { border-radius: 50%; }
   &--square { border-radius: $nk-radius-md; }
@@ -142,8 +142,8 @@ function onError(e: Event) {
     background: var(--nk-avatar-color);
     color: var(--nk-avatar-on);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.24),
-      0 4px 12px color-mix(in srgb, var(--nk-avatar-color) 28%, transparent);
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 4px 12px color-mix(in srgb, var(--nk-avatar-color) 26%, transparent);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 
     &::after {

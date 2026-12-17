@@ -55,7 +55,7 @@ withDefaults(defineProps<{
   }
 
   &--hoverable:hover {
-    box-shadow: 0 16px 40px color-mix(in srgb, #0f172a 10%, transparent);
+    box-shadow: $nk-shadow-xl;
     transform: translateY(-1px);
     border-color: color-mix(in srgb, $nk-color-primary-500 22%, transparent);
   }
@@ -74,6 +74,7 @@ withDefaults(defineProps<{
     padding: $nk-spacing-lg $nk-spacing-lg 0;
     font-size: $nk-font-size-lg;
     font-weight: $nk-font-weight-semibold;
+    color: $nk-color-neutral-900;
   }
 
   &__body {

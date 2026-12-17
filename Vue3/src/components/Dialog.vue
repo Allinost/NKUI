@@ -245,7 +245,7 @@ function onMaskClick() {
   overflow: hidden;
 
   &:focus-visible {
-    box-shadow: 0 24px 80px color-mix(in srgb, #0f172a 28%, transparent), 0 0 0 3px $nk-color-primary-200;
+    box-shadow: 0 24px 80px color-mix(in srgb, #0f172a 28%, transparent), 0 0 0 3px color-mix(in srgb, $nk-color-primary-500 55%, transparent);
   }
 
   &__header {

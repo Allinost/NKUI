@@ -58,6 +58,11 @@ const MANAGED_VARS = [
   '--nk-color-primary-600-rgb',
   '--nk-color-on-primary',
   '--nk-fill-primary',
+  '--nk-fill-success',
+  '--nk-fill-warning',
+  '--nk-fill-danger',
+  '--nk-fill-info',
+  '--nk-fill-neutral',
   '--nk-color-accent',
   '--nk-color-accent-light',
   '--nk-color-accent-dark',
@@ -142,9 +147,21 @@ function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
-function pickOnColor(hex: string, isDark: boolean): string {
-  const threshold = isDark ? 0.38 : 0.62
-  return luminance(hex) > threshold ? '#121212' : '#ffffff'
+function contrastRatio(colorA: string, colorB: string): number {
+  const a = luminance(colorA)
+  const b = luminance(colorB)
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+}
+
+function pickOnColor(hex: string, _isDark = false): string {
+  // Pick whichever foreground has stronger WCAG contrast against the fill
+  return contrastRatio(hex, '#ffffff') >= contrastRatio(hex, '#121212') ? '#ffffff' : '#121212'
+}
+
+function pickOnGradient(start: string, end: string): string {
+  // Pick the foreground with the better worst-case contrast across both stops
+  const score = (fg: string) => Math.min(contrastRatio(start, fg), contrastRatio(end, fg))
+  return score('#ffffff') >= score('#121212') ? '#ffffff' : '#121212'
 }
 
 function buildPrimaryPalette(base: string, isDark: boolean): Record<number, string> {
@@ -156,13 +173,13 @@ function buildPrimaryPalette(base: string, isDark: boolean): Record<number, stri
       50: mixHex(base, '#121212', 0.78),
       100: mixHex(base, '#121212', 0.64),
       200: mixHex(base, '#121212', 0.5),
-      300: mixHex(base, '#121212', 0.34),
-      400: mixHex(base, '#121212', 0.16),
+      300: mixHex(base, '#121212', 0.32),
+      400: base,
       500: p500,
-      600: mixHex(base, white, 0.1),
-      700: base,
-      800: mixHex(base, black, 0.14),
-      900: mixHex(base, black, 0.28),
+      600: mixHex(base, white, 0.32),
+      700: mixHex(base, white, 0.48),
+      800: mixHex(base, white, 0.64),
+      900: mixHex(base, white, 0.8),
     }
   }
   return {
@@ -238,15 +255,22 @@ export function applyThemeConfig() {
     })
     root.style.setProperty('--nk-color-primary-500-rgb', rgbTuple(palette[500]))
     root.style.setProperty('--nk-color-primary-600-rgb', rgbTuple(palette[600]))
-    root.style.setProperty('--nk-color-on-primary', pickOnColor(palette[500], isDark))
+    const darkFill = mixHex(base, '#000000', 0.28)
     if (themeConfig.primaryGradient) {
       const end = normalizeHex(themeConfig.primaryGradientEnd) || defaultThemeConfig.primaryGradientEnd
+      const startColor = isDark ? mixHex(base, '#000000', 0.22) : base
+      const endColor = isDark ? mixHex(end, '#000000', 0.22) : end
       root.style.setProperty(
         '--nk-fill-primary',
-        `linear-gradient(${themeConfig.primaryGradientAngle}deg, ${palette[500]}, ${end})`,
+        `linear-gradient(${themeConfig.primaryGradientAngle}deg, ${startColor}, ${endColor})`,
       )
+      root.style.setProperty('--nk-color-on-primary', pickOnGradient(startColor, endColor))
     } else {
-      root.style.setProperty('--nk-fill-primary', 'var(--nk-color-primary-500)')
+      root.style.setProperty(
+        '--nk-fill-primary',
+        isDark ? darkFill : 'var(--nk-color-primary-500)',
+      )
+      root.style.setProperty('--nk-color-on-primary', pickOnColor(isDark ? darkFill : base))
     }
   }
 
@@ -258,19 +282,29 @@ export function applyThemeConfig() {
     themeConfig.accentGradientAngle !== defaultThemeConfig.accentGradientAngle
   if (accentChanged) {
     const base = normalizeHex(themeConfig.accent) || defaultThemeConfig.accent
-    const accentLight = mixHex(base, '#ffffff', isDark ? 0.16 : 0.14)
-    const accentDark = mixHex(base, '#000000', isDark ? 0.28 : 0.22)
+    const accentText = isDark ? mixHex(base, '#ffffff', 0.16) : base
+    const accentLight = mixHex(base, '#ffffff', 0.28)
+    const accentDark = mixHex(base, '#000000', 0.22)
+    const end = normalizeHex(themeConfig.accentGradientEnd) || defaultThemeConfig.accentGradientEnd
+    const gradientStart = isDark ? mixHex(base, '#000000', 0.2) : base
+    const gradientEnd = isDark ? mixHex(end, '#000000', 0.2) : end
     const gradient = themeConfig.accentGradient
-      ? `linear-gradient(${themeConfig.accentGradientAngle}deg, ${base}, ${normalizeHex(themeConfig.accentGradientEnd) || defaultThemeConfig.accentGradientEnd})`
+      ? `linear-gradient(${themeConfig.accentGradientAngle}deg, ${gradientStart}, ${gradientEnd})`
       : `linear-gradient(135deg, ${accentLight}, ${accentDark})`
-    root.style.setProperty('--nk-color-accent', base)
+    const fillAccent = isDark ? mixHex(base, '#000000', 0.26) : 'var(--nk-color-accent)'
+    root.style.setProperty('--nk-color-accent', accentText)
     root.style.setProperty('--nk-color-accent-light', accentLight)
     root.style.setProperty('--nk-color-accent-dark', accentDark)
     root.style.setProperty('--nk-color-accent-gradient', gradient)
-    root.style.setProperty('--nk-color-on-accent', pickOnColor(base, isDark))
+    root.style.setProperty(
+      '--nk-color-on-accent',
+      themeConfig.accentGradient
+        ? pickOnGradient(gradientStart, gradientEnd)
+        : pickOnColor(isDark ? fillAccent : base),
+    )
     root.style.setProperty(
       '--nk-fill-accent',
-      themeConfig.accentGradient ? gradient : 'var(--nk-color-accent)',
+      themeConfig.accentGradient ? gradient : fillAccent,
     )
   }
 
@@ -278,20 +312,30 @@ export function applyThemeConfig() {
   const semantic: {
     key: 'success' | 'warning' | 'danger' | 'info'
     colorVar: string
+    fillVar: string
     rgbVar: string
     onVar: string
   }[] = [
-    { key: 'success', colorVar: '--nk-color-success', rgbVar: '--nk-color-success-rgb', onVar: '--nk-color-on-success' },
-    { key: 'warning', colorVar: '--nk-color-warning', rgbVar: '--nk-color-warning-rgb', onVar: '--nk-color-on-warning' },
-    { key: 'danger', colorVar: '--nk-color-error', rgbVar: '--nk-color-error-rgb', onVar: '--nk-color-on-error' },
-    { key: 'info', colorVar: '--nk-color-info', rgbVar: '--nk-color-info-rgb', onVar: '--nk-color-on-info' },
+    { key: 'success', colorVar: '--nk-color-success', fillVar: '--nk-fill-success', rgbVar: '--nk-color-success-rgb', onVar: '--nk-color-on-success' },
+    { key: 'warning', colorVar: '--nk-color-warning', fillVar: '--nk-fill-warning', rgbVar: '--nk-color-warning-rgb', onVar: '--nk-color-on-warning' },
+    { key: 'danger', colorVar: '--nk-color-error', fillVar: '--nk-fill-danger', rgbVar: '--nk-color-error-rgb', onVar: '--nk-color-on-error' },
+    { key: 'info', colorVar: '--nk-color-info', fillVar: '--nk-fill-info', rgbVar: '--nk-color-info-rgb', onVar: '--nk-color-on-info' },
   ]
-  semantic.forEach(({ key, colorVar, rgbVar, onVar }) => {
+  semantic.forEach(({ key, colorVar, fillVar, rgbVar, onVar }) => {
     if (themeConfig[key] !== defaultThemeConfig[key]) {
-      const color = normalizeHex(themeConfig[key]) || defaultThemeConfig[key]
-      root.style.setProperty(colorVar, color)
-      root.style.setProperty(rgbVar, rgbTuple(color))
-      root.style.setProperty(onVar, pickOnColor(color, isDark))
+      const raw = normalizeHex(themeConfig[key]) || defaultThemeConfig[key]
+      if (isDark) {
+        const color = mixHex(raw, '#ffffff', 0.14)
+        const fill = mixHex(raw, '#000000', 0.3)
+        root.style.setProperty(colorVar, color)
+        root.style.setProperty(fillVar, fill)
+        root.style.setProperty(rgbVar, rgbTuple(color))
+        root.style.setProperty(onVar, pickOnColor(fill, isDark))
+      } else {
+        root.style.setProperty(colorVar, raw)
+        root.style.setProperty(rgbVar, rgbTuple(raw))
+        root.style.setProperty(onVar, pickOnColor(raw, isDark))
+      }
     }
   })
 

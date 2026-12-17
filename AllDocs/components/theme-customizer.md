@@ -39,7 +39,7 @@ const open = ref(false)
 | 外观模式 | `theme` | 浅色 / 深色切换，对应 `data-theme` |
 | 主要色 | `primary` | 纯色或 `linear-gradient` 渐变（结束色 + 角度） |
 | 次要色 | `accent` | 纯色或渐变，用于强调与次级视觉 |
-| 语义色 | `success` / `warning` / `danger` / `info` | 并可自动生成高对比前景 `on-*` 色 |
+| 语义色 | `success` / `warning` / `danger` / `info` | 自动派生高对比前景 `on-*` 与实心填充 `--nk-fill-*`；深色模式下强调色提亮、填充色压暗 |
 | 圆角 | `radiusScale` | `0 ~ 1.6` 缩放 `--nk-radius-sm/md/lg/xl` |
 | 高斯模糊 | `blur` | `0 ~ 24px`，控制 `--nk-blur-sm/md/lg` |
 | 阴影强度 | `shadow` | `0 ~ 3` 倍率，控制 `--nk-shadow-sm/md/lg/xl` |
@@ -73,7 +73,10 @@ resetThemeConfig()
 ## 运行时 CSS 变量
 
 - 颜色：`--nk-color-primary-50 ~ 900`、`--nk-color-on-primary`、`--nk-color-accent*`、`--nk-color-success/warning/error/info`
+- 实心填充：`--nk-fill-primary/accent/success/warning/danger/info/neutral`；浅色回退到语义色，深色使用更沉稳的独立填充色，避免大面积发光或过亮，文本/图标统一使用配套的 `--nk-color-on-*`
 - 渐变填充：`--nk-fill-primary`、`--nk-fill-accent`、`--nk-color-accent-gradient`
 - 几何与效果：`--nk-radius-*`、`--nk-blur-*`、`--nk-shadow-*`
+
+> 组件中的实心按钮、标签、徽标、开关、复选框、进度条等均使用 `--nk-fill-*` 作为背景；文字、图标与边框等强调元素使用 `--nk-color-*`，从而在深色模式下保持“强调色明亮、实心面沉稳”的层次。
 
 主题配置保存于 `localStorage`（`nkui-theme` / `nkui-theme-config`），页面刷新后保持。

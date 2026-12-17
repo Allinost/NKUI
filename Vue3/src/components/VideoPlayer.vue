@@ -67,7 +67,7 @@ defineExpose({ play, pause, videoRef })
   max-width: 100%;
   overflow: hidden;
   border-radius: $nk-radius-md;
-  background: $nk-color-neutral-900;
+  background: #000;
   line-height: 0;
 
   &__video {

@@ -146,8 +146,9 @@ onBeforeUnmount(() => {
     position: fixed;
     box-sizing: border-box;
     padding: 7px 10px;
-    background: $nk-color-neutral-900;
-    color: $nk-color-neutral-0;
+    background: $nk-tooltip-bg;
+    color: $nk-tooltip-color;
+    border: 1px solid $nk-tooltip-border;
     font-size: $nk-font-size-sm;
     border-radius: $nk-radius-md;
     white-space: normal;
@@ -157,7 +158,7 @@ onBeforeUnmount(() => {
     pointer-events: none;
     z-index: $nk-z-tooltip;
     line-height: 1.4;
-    box-shadow: 0 8px 24px color-mix(in srgb, #0f172a 20%, transparent);
+    box-shadow: $nk-shadow-md;
   }
 }
 

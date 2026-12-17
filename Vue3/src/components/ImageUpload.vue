@@ -212,6 +212,7 @@ $sizes: (
 
     &--add {
       border-style: dashed;
+      border-color: color-mix(in srgb, $nk-color-neutral-400 65%, $nk-color-neutral-300);
       color: $nk-color-neutral-400;
       background: $nk-color-neutral-50;
 

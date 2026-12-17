@@ -85,17 +85,17 @@ const displayValue = computed(() => {
   }
 
   $types: (
-    'primary': (bg: $nk-color-primary-500, on: $nk-color-on-primary),
-    'success': (bg: $nk-color-success, on: $nk-color-on-success),
-    'warning': (bg: $nk-color-warning, on: $nk-color-on-warning),
-    'danger': (bg: $nk-color-error, on: $nk-color-on-error),
-    'info': (bg: $nk-color-info, on: $nk-color-on-info),
-    'accent': (bg: $nk-color-accent, on: $nk-color-on-accent),
+    'primary': (fill: $nk-fill-primary, on: $nk-color-on-primary),
+    'success': (fill: $nk-fill-success, on: $nk-color-on-success),
+    'warning': (fill: $nk-fill-warning, on: $nk-color-on-warning),
+    'danger': (fill: $nk-fill-danger, on: $nk-color-on-error),
+    'info': (fill: $nk-fill-info, on: $nk-color-on-info),
+    'accent': (fill: $nk-fill-accent, on: $nk-color-on-accent),
   );
 
   @each $type, $map in $types {
     &--#{$type} {
-      background: map.get($map, bg);
+      background: map.get($map, fill);
       color: map.get($map, on);
     }
   }
