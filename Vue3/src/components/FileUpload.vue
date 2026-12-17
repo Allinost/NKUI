@@ -3,7 +3,12 @@
     <div
       class="nk-file-upload__trigger"
       :class="{ 'nk-file-upload__trigger--dragover': dragover }"
+      role="button"
+      tabindex="0"
+      :aria-disabled="disabled || undefined"
       @click="triggerInput"
+      @keydown.enter.prevent="triggerInput"
+      @keydown.space.prevent="triggerInput"
       @dragover.prevent="dragover = true"
       @dragleave.prevent="dragover = false"
       @drop.prevent="onDrop"
@@ -29,7 +34,7 @@
         <Icon name="file" size="sm" />
         <span class="nk-file-upload__name">{{ file.name }}</span>
         <span class="nk-file-upload__size">{{ formatSize(file.size) }}</span>
-        <button class="nk-file-upload__remove" @click="remove(idx)">✕</button>
+        <button type="button" class="nk-file-upload__remove" aria-label="移除文件" @click="remove(idx)">✕</button>
       </div>
     </div>
     <div v-if="error" class="nk-file-upload__error">{{ error }}</div>
@@ -37,7 +42,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import Icon from './Icon.vue'
 
 defineOptions({ name: 'NkFileUpload' })
@@ -64,8 +69,12 @@ const emit = defineEmits<{ 'update:modelValue': [value: File[]]; change: [value:
 
 const inputRef = ref<HTMLInputElement>()
 const dragover = ref(false)
-const files = ref<File[]>(props.modelValue)
+const files = ref<File[]>([...props.modelValue])
 const error = ref('')
+
+watch(() => props.modelValue, (value) => {
+  files.value = [...(value || [])]
+})
 
 function triggerInput() {
   if (props.disabled) return
@@ -88,24 +97,29 @@ function onDrop(e: DragEvent) {
 
 function addFiles(newFiles: File[]) {
   error.value = ''
+  let added = false
   for (const f of newFiles) {
     if (props.maxSize > 0 && f.size > props.maxSize) {
       error.value = `文件 "${f.name}" 超出大小限制`
       emit('exceed')
-      return
+      continue
     }
     files.value.push(f)
+    added = true
   }
-  emit('update:modelValue', files.value)
-  emit('change', files.value)
+  if (!added) return
+  const next = [...files.value]
+  emit('update:modelValue', next)
+  emit('change', next)
 }
 
 function remove(idx: number) {
   const file = files.value[idx]
-  files.value.splice(idx, 1)
+  const next = files.value.filter((_, i) => i !== idx)
+  files.value = next
   emit('remove', { index: idx, file })
-  emit('update:modelValue', files.value)
-  emit('change', files.value)
+  emit('update:modelValue', next)
+  emit('change', next)
 }
 
 function formatSize(bytes: number) {

@@ -40,6 +40,9 @@
 
 | Prop | 类型 | 默认值 | 说明 |
 |------|------|--------|------|
-| size | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl' \| '3xl'` | `'md'` | 间距大小 |
-| vertical | `boolean` | `false` | 垂直排列 |
-| wrap | `boolean` | `false` | 自动换行 |
+| direction | `'horizontal' \| 'vertical'` | `'horizontal'` | 排列方向 |
+| vertical | `boolean` | `false` | 垂直排列（`direction="vertical"` 的简写，二者等价） |
+| size | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl' \| '3xl' \| number` | `'md'` | 间距大小，数字时为像素值 |
+| align | `'start' \| 'center' \| 'end' \| 'baseline' \| 'stretch'` | `'start'` | 交叉轴对齐 |
+| wrap | `boolean` | `false` | 水平排列时是否允许自动换行（窄屏按钮组建议开启） |
+| inline | `boolean` | `false` | 是否使用 `span` 行内元素渲染 |

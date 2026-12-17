@@ -64,6 +64,7 @@ defineExpose({ play, pause, videoRef })
 <style lang="scss" scoped>
 .nk-video-player {
   position: relative;
+  max-width: 100%;
   overflow: hidden;
   border-radius: $nk-radius-md;
   background: $nk-color-neutral-900;

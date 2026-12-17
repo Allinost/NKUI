@@ -5,36 +5,24 @@
 ```
 Vue3/
 ├── src/
-│   ├── components/     # 28 个组件（22 个独立组件 + index.ts + utils）
-│   │   ├── Button.vue
-│   │   ├── Input.vue
-│   │   ├── Icon.vue
-│   │   ├── Tag.vue
-│   │   ├── Badge.vue
-│   │   ├── Loading.vue
-│   │   ├── Switch.vue
-│   │   ├── Checkbox.vue
-│   │   ├── Radio.vue
-│   │   ├── Select.vue
-│   │   ├── Avatar.vue
-│   │   ├── Card.vue
-│   │   ├── Divider.vue
-│   │   ├── Space.vue
-│   │   ├── Row.vue / Col.vue
-│   │   ├── Progress.vue
-│   │   ├── Skeleton.vue
-│   │   ├── Empty.vue
-│   │   ├── Tabs.vue
-│   │   ├── Breadcrumb.vue
-│   │   ├── Pagination.vue
-│   │   ├── Dialog.vue
-│   │   ├── Drawer.vue
-│   │   ├── Tooltip.vue
-│   │   ├── Popover.vue
+│   ├── components/     # 54 个导出组件（另有内部 Toast.vue）+ index.ts
+│   │   ├── 基础组件：Button / Icon / Tag / Badge / Loading / Divider / Space
+│   │   ├── 表单组件：Input / Textarea / Switch / Checkbox / Radio / Select
+│   │   │              / Form / FormItem
+│   │   ├── 展示组件：Avatar / Card / Empty / Skeleton / Progress / Table
+│   │   ├── 导航组件：Tabs / Breadcrumb / Pagination / TopNav / BottomTab
+│   │   ├── 页面模板：PageHeader / Toolbar
+│   │   ├── 反馈组件：Dialog / Drawer / Toast(Message) / Tooltip / Popover
+│   │   ├── 业务组件：Login / Register / Profile / ProfileCard / List / ListItem
+│   │   │              / ProductCard / ProductList / TodoTask / TodoTaskList
+│   │   ├── 上传/媒体：FileUpload / ImageUpload / VideoPlayer / ImageGallery
+│   │   │              / ImageCarousel / MusicPlayer / Weather / PdfViewer / MarkdownViewer
+│   │   ├── 布局组件：Row / Col
 │   │   └── index.ts    # 批量导出 + 安装函数
-│   ├── styles/          # SCSS Token 变量 + Reset
-│   ├── utils/           # 工具函数（图标注册、Message）
-│   ├── App.vue          # 主页面入口
+│   ├── styles/          # SCSS Token 变量 + CSS 主题变量 + Reset
+│   ├── utils/           # 工具函数（图标注册、Message、Form、Table、浮层栈）
+│   ├── composables/     # 组合式函数（useTheme）
+│   ├── App.vue          # 组件演示与页面模板入口
 │   └── main.ts          # 应用入口
 ├── index.html
 ├── vite.config.ts
@@ -121,6 +109,8 @@ import { NkButton } from '@/components'
 
 ## 当前状态
 
-- 组件数量：22 个独立组件
-- 构建状态：✅ 通过（96 modules，0 errors）
-- 类型检查：✅ 通过
+- 组件数量：54 个导出组件（另有内部 Toast 组件）
+- 响应式：`Row/Col` 支持 xs / sm / md / lg / xl / xxl 断点；`Table`、`FormItem`、`PageHeader`、`Toolbar` 在 ≤640px 下自动切换移动端布局
+- 主题：支持浅色 / 深色（`data-theme` / `.dark`），使用 CSS 变量实现运行时切换
+- 构建状态：✅ 通过（`npm run build`）
+- 类型检查：✅ 通过（`npm run typecheck`）

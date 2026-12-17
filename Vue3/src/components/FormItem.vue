@@ -11,21 +11,22 @@
     <label
       v-if="label"
       class="nk-form-item__label"
+      :for="fieldId"
       :style="labelStyle"
     >
       <span v-if="isRequired" class="nk-form-item__required">*</span>{{ label }}
     </label>
     <div class="nk-form-item__content">
       <slot />
-      <p v-if="errorMessage" class="nk-form-item__error" role="alert">{{ errorMessage }}</p>
-      <p v-else-if="help" class="nk-form-item__help">{{ help }}</p>
+      <p v-if="errorMessage" :id="`${fieldId}-error`" class="nk-form-item__error" role="alert">{{ errorMessage }}</p>
+      <p v-else-if="help" :id="`${fieldId}-help`" class="nk-form-item__help">{{ help }}</p>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, inject } from 'vue'
-import { NK_FORM_KEY, getByPath, type FormRule } from '../utils/form'
+import { computed, getCurrentInstance, inject, provide } from 'vue'
+import { NK_FORM_KEY, NK_FORM_ITEM_KEY, type FormRule } from '../utils/form'
 
 defineOptions({ name: 'NkFormItem' })
 
@@ -51,6 +52,15 @@ const errorMessage = computed(() => {
   if (props.error) return props.error
   if (!form || !props.prop) return ''
   return form.errors[props.prop] || ''
+})
+
+let uid = 0
+const instance = getCurrentInstance()
+const fieldId = `nk-form-item-${instance ? instance.uid : ++uid}`
+
+provide(NK_FORM_ITEM_KEY, {
+  id: fieldId,
+  error: errorMessage,
 })
 
 const labelStyle = computed(() => {

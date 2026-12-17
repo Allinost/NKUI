@@ -7,10 +7,10 @@
         class="nk-image-upload__item"
         @click="openPreview(idx)"
       >
-        <img class="nk-image-upload__img" :src="url" alt="" />
+        <img class="nk-image-upload__img" :src="url" :alt="`已上传图片 ${idx + 1}`" />
         <div class="nk-image-upload__item-mask">
-          <button class="nk-image-upload__item-btn nk-image-upload__item-btn--preview" @click.stop="openPreview(idx)">预览</button>
-          <button class="nk-image-upload__item-btn nk-image-upload__item-btn--remove" @click.stop="remove(idx)">删除</button>
+          <button type="button" class="nk-image-upload__item-btn nk-image-upload__item-btn--preview" @click.stop="openPreview(idx)">预览</button>
+          <button type="button" class="nk-image-upload__item-btn nk-image-upload__item-btn--remove" @click.stop="remove(idx)">删除</button>
         </div>
       </div>
       <div
@@ -33,12 +33,12 @@
     <Teleport to="body">
       <Transition name="nk-image-preview-fade">
         <div v-if="previewVisible" class="nk-image-upload__preview" @click.self="closePreview">
-          <button class="nk-image-upload__preview-close" @click="closePreview">✕</button>
-          <button v-if="previewIndex > 0" class="nk-image-upload__preview-nav nk-image-upload__preview-nav--prev" @click="previewPrev">
+          <button type="button" class="nk-image-upload__preview-close" aria-label="关闭预览" @click="closePreview">✕</button>
+          <button v-if="previewIndex > 0" type="button" class="nk-image-upload__preview-nav nk-image-upload__preview-nav--prev" aria-label="上一张" @click="previewPrev">
             <Icon name="arrow-left" size="lg" />
           </button>
-          <img class="nk-image-upload__preview-img" :src="previewUrl" alt="" />
-          <button v-if="previewIndex < modelValue.length - 1" class="nk-image-upload__preview-nav nk-image-upload__preview-nav--next" @click="previewNext">
+          <img class="nk-image-upload__preview-img" :src="previewUrl" alt="图片预览" />
+          <button v-if="previewIndex < modelValue.length - 1" type="button" class="nk-image-upload__preview-nav nk-image-upload__preview-nav--next" aria-label="下一张" @click="previewNext">
             <Icon name="arrow-right" size="lg" />
           </button>
           <div class="nk-image-upload__preview-counter">{{ previewIndex + 1 }} / {{ modelValue.length }}</div>
@@ -49,7 +49,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import Icon from './Icon.vue'
 
 defineOptions({ name: 'NkImageUpload' })
@@ -76,6 +76,29 @@ const inputRef = ref<HTMLInputElement>()
 const previewVisible = ref(false)
 const previewIndex = ref(0)
 const previewUrl = computed(() => props.modelValue[previewIndex.value] || '')
+const createdUrls = new Set<string>()
+
+function revokeUrl(url?: string) {
+  if (url && createdUrls.has(url)) {
+    URL.revokeObjectURL(url)
+    createdUrls.delete(url)
+  }
+}
+
+function onPreviewKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') closePreview()
+}
+
+watch(previewVisible, (value) => {
+  if (value) document.addEventListener('keydown', onPreviewKeydown)
+  else document.removeEventListener('keydown', onPreviewKeydown)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', onPreviewKeydown)
+  createdUrls.forEach((url) => URL.revokeObjectURL(url))
+  createdUrls.clear()
+})
 
 const iconSize = computed(() => {
   const map = { sm: 'md' as const, md: 'lg' as const, lg: 'xl' as const }
@@ -90,8 +113,14 @@ function triggerInput() {
 function onFileChange(e: Event) {
   const input = e.target as HTMLInputElement
   if (!input.files?.length) return
-  const newUrls = Array.from(input.files).map(f => URL.createObjectURL(f))
-  const updated = [...props.modelValue, ...newUrls].slice(0, props.maxCount)
+  const newUrls = Array.from(input.files).map(f => {
+    const url = URL.createObjectURL(f)
+    createdUrls.add(url)
+    return url
+  })
+  const merged = [...props.modelValue, ...newUrls]
+  const updated = merged.slice(0, props.maxCount)
+  merged.slice(props.maxCount).forEach((url) => revokeUrl(url))
   emit('update:modelValue', updated)
   emit('change', updated)
   input.value = ''
@@ -99,6 +128,7 @@ function onFileChange(e: Event) {
 
 function remove(idx: number) {
   const url = props.modelValue[idx]
+  revokeUrl(url)
   const updated = props.modelValue.filter((_, i) => i !== idx)
   emit('remove', { index: idx, url })
   emit('update:modelValue', updated)

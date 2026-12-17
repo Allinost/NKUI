@@ -85,27 +85,14 @@ Miniprogram/
 
 WXSS 使用 `rpx` 单位适配不同屏幕，Token 值已自动转换。
 
-## 当前已完成组件
+## 当前组件
 
-| 组件 | 状态 |
-|------|------|
-| nk-button | ✅ 完成 |
-| nk-input | ✅ 完成 |
-| nk-tag | ✅ 完成 |
-| nk-badge | ✅ 完成 |
-| nk-icon | ✅ 完成 |
-| nk-switch | ✅ 完成 |
-| nk-checkbox | ✅ 完成 |
-| nk-radio | ✅ 完成 |
-| nk-divider | ✅ 完成 |
-| nk-space | ✅ 完成 |
-| nk-avatar | ✅ 完成 |
-| nk-card | ✅ 完成 |
-| nk-loading | ✅ 完成 |
-| nk-dialog | ✅ 完成 |
-| nk-select | ✅ 完成 |
-| nk-progress | ✅ 完成 |
+`components/` 下共有 48 个 `nk-*` 组件目录，并在 `app.json` 中全局注册：
 
-### 待补充
+- **基础**：nk-icon、nk-button、nk-tag、nk-badge、nk-loading、nk-divider、nk-space、nk-skeleton、nk-progress、nk-empty
+- **表单**：nk-input、nk-textarea、nk-switch、nk-checkbox、nk-radio、nk-select、nk-login、nk-register
+- **展示/导航**：nk-avatar、nk-card、nk-list、nk-list-item、nk-tabs、nk-breadcrumb、nk-pagination、nk-top-nav、nk-bottom-tab、nk-calendar、nk-profile、nk-profile-card、nk-product-card、nk-product-list、nk-todo-task、nk-todo-task-list
+- **反馈**：nk-dialog、nk-drawer、nk-toast、nk-tooltip、nk-popover
+- **上传/媒体/文档**：nk-file-upload、nk-image-upload、nk-video-player、nk-image-gallery、nk-image-carousel、nk-weather、nk-music-player、nk-pdf-viewer、nk-markdown-viewer
 
-- nk-toast, nk-skeleton, nk-empty, nk-tabs, nk-breadcrumb, nk-pagination, nk-popover, nk-tooltip
+页面演示位于 `pages/index/`，当前演示 33 个组件；其余组件可通过 `app.json` 全局注册后直接在页面中使用。Vue3 与小程序组件并非一一对应：Table / Form / FormItem / PageHeader / Toolbar 等页面模板组件目前仅提供 Vue3 版本。

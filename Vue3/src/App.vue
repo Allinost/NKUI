@@ -4,7 +4,7 @@
       <div class="app-header__inner">
         <div>
           <h1>NKUI Vue3</h1>
-          <p>版本 1.0.0-alpha · 共 45 个组件</p>
+          <p>版本 1.0.0-alpha · 共 54 个组件</p>
         </div>
         <button class="theme-toggle" @click="toggleTheme">
           <Icon :name="theme === 'dark' ? 'sun' : 'moon'" size="md" />
@@ -16,26 +16,26 @@
     <section class="demo-section">
       <h2>Button <Tag>5 type × 4 variant × 3 size</Tag></h2>
       <Space vertical>
-        <Space>
+        <Space wrap>
           <Button v-for="t in types" :key="t" :type="t">{{ t }}</Button>
           <Button type="neutral">Neutral</Button>
         </Space>
-        <Space>
+        <Space wrap>
           <Button v-for="t in types" :key="'o-'+t" :type="t" variant="outline">{{ t }}</Button>
         </Space>
-        <Space>
+        <Space wrap>
           <Button v-for="t in types" :key="'g-'+t" :type="t" variant="ghost">{{ t }}</Button>
         </Space>
-        <Space>
+        <Space wrap>
           <Button variant="text">Text</Button>
           <Button type="danger" variant="text">Delete</Button>
         </Space>
-        <Space>
+        <Space wrap>
           <Button size="sm">Small</Button>
           <Button size="md">Medium</Button>
           <Button size="lg">Large</Button>
         </Space>
-        <Space>
+        <Space wrap>
           <Button loading>Loading</Button>
           <Button disabled>Disabled</Button>
           <Button round>Round</Button>
@@ -57,14 +57,33 @@
       </Row>
     </section>
 
+    <!-- Textarea -->
+    <section class="demo-section">
+      <h2>Textarea <Tag>文本域</Tag></h2>
+      <Row :gutter="16">
+        <Col :span="24" :md="12">
+          <Textarea v-model="bio" label="个人简介" placeholder="请输入个人简介" clearable />
+        </Col>
+        <Col :span="24" :md="12">
+          <Textarea v-model="bio" placeholder="禁用状态" disabled />
+        </Col>
+        <Col :span="24" :md="12">
+          <Textarea v-model="bio" placeholder="错误状态" error="内容不能为空" />
+        </Col>
+        <Col :span="24" :md="12">
+          <Textarea v-model="bio" size="lg" :rows="4" placeholder="大尺寸文本域" />
+        </Col>
+      </Row>
+    </section>
+
     <!-- Tag -->
     <section class="demo-section">
       <h2>Tag</h2>
-      <Space>
+      <Space wrap>
         <Tag v-for="t in types" :key="t" :type="t" variant="light">{{ t }}</Tag>
         <Tag v-for="t in types" :key="'s-'+t" :type="t" variant="solid">{{ t }}</Tag>
       </Space>
-      <Space style="margin-top: 8px">
+      <Space wrap style="margin-top: 8px">
         <Tag v-for="t in types" :key="'o-'+t" :type="t" variant="outline">{{ t }}</Tag>
         <Tag closable>Closable</Tag>
         <Tag round>Round</Tag>
@@ -74,7 +93,7 @@
     <!-- Badge -->
     <section class="demo-section">
       <h2>Badge</h2>
-      <Space size="xl">
+      <Space size="xl" wrap>
         <Badge variant="dot"><Button size="sm">Dot</Button></Badge>
         <Badge variant="count" :value="5"><Button size="sm">Count</Button></Badge>
         <Badge variant="count" :value="100"><Button size="sm">Overflow</Button></Badge>
@@ -86,7 +105,7 @@
     <!-- Switch -->
     <section class="demo-section">
       <h2>Switch</h2>
-      <Space>
+      <Space wrap>
         <Switch v-model="sw1" />
         <Switch v-model="sw1" label="With label" />
         <Switch v-model="sw2" size="sm" />
@@ -99,12 +118,12 @@
     <!-- Checkbox / Radio -->
     <section class="demo-section">
       <h2>Checkbox & Radio</h2>
-      <Space>
+      <Space wrap>
         <Checkbox v-model="cb">Checkbox</Checkbox>
         <Checkbox indeterminate>Indeterminate</Checkbox>
         <Checkbox disabled>Disabled</Checkbox>
       </Space>
-      <Space style="margin-top: 8px">
+      <Space wrap style="margin-top: 8px">
         <Radio v-model="rd" :value="1">Radio A</Radio>
         <Radio v-model="rd" :value="2">Radio B</Radio>
         <Radio disabled>Radio Disabled</Radio>
@@ -130,7 +149,7 @@
     <!-- Avatar -->
     <section class="demo-section">
       <h2>Avatar</h2>
-      <Space>
+      <Space wrap>
         <Avatar text="张" />
         <Avatar text="李" size="lg" />
         <Avatar icon="user" size="xl" />
@@ -191,6 +210,29 @@
       </Row>
     </section>
 
+    <!-- Form -->
+    <section class="demo-section">
+      <h2>Form & FormItem <Tag>表单校验</Tag></h2>
+      <Form ref="formRef" :model="formModel" :rules="formRules" label-position="left" @submit="onFormSubmit">
+        <FormItem label="姓名" prop="name" required>
+          <Input v-model="formModel.name" name="name" placeholder="请输入姓名" />
+        </FormItem>
+        <FormItem label="邮箱" prop="email" required>
+          <Input v-model="formModel.email" name="email" placeholder="请输入邮箱" />
+        </FormItem>
+        <FormItem label="角色" prop="role" required>
+          <Select v-model="formModel.role" :options="roleOptions" placeholder="请选择角色" />
+        </FormItem>
+        <FormItem label="备注" prop="remark">
+          <Textarea v-model="formModel.remark" placeholder="选填" />
+        </FormItem>
+        <Toolbar>
+          <Button native-type="submit">提交表单</Button>
+          <Button variant="outline" @click="resetForm">重置</Button>
+        </Toolbar>
+      </Form>
+    </section>
+
     <!-- Progress -->
     <section class="demo-section">
       <h2>Progress</h2>
@@ -199,7 +241,7 @@
         <Progress :percent="100" status="success" />
         <Progress :percent="45" status="exception" />
         <Progress :percent="30" striped />
-        <Space>
+        <Space wrap>
           <Progress :percent="75" variant="circle" size="sm" />
           <Progress :percent="60" variant="circle" />
           <Progress :percent="90" variant="circle" size="lg" status="success" />
@@ -231,6 +273,30 @@
       <Breadcrumb :items="bcItems" />
     </section>
 
+    <!-- PageHeader & Toolbar -->
+    <section class="demo-section">
+      <h2>PageHeader & Toolbar <Tag>页面模板</Tag></h2>
+      <PageHeader title="用户管理" description="管理平台用户、角色与权限">
+        <template #breadcrumb>
+          <Breadcrumb :items="bcItems" />
+        </template>
+        <template #tags>
+          <Tag type="success" size="sm">运行中</Tag>
+        </template>
+        <template #actions>
+          <Button variant="outline">导出</Button>
+          <Button>新建用户</Button>
+        </template>
+      </PageHeader>
+      <Toolbar align="between">
+        <Space wrap>
+          <Input class="nk-toolbar__field" v-model="toolbarKeyword" placeholder="搜索用户" prefix-icon="search" clearable />
+          <Input class="nk-toolbar__field" v-model="toolbarRole" placeholder="角色筛选" />
+        </Space>
+        <Button type="primary" size="sm">查询</Button>
+      </Toolbar>
+    </section>
+
     <!-- Tabs -->
     <section class="demo-section">
       <h2>Tabs</h2>
@@ -244,8 +310,36 @@
     <!-- Pagination -->
     <section class="demo-section">
       <h2>Pagination</h2>
-      <Pagination v-model="page" :total="200" />
-      <Pagination v-model="page" :total="200" size="sm" />
+      <Pagination v-model="page" :total="200" :page-size-options="[10, 20, 50]" />
+      <Pagination v-model="page2" :total="200" size="sm" />
+    </section>
+
+    <!-- Table -->
+    <section class="demo-section">
+      <h2>Table <Tag>响应式表格</Tag></h2>
+      <Table
+        v-model:selection="tableSelection"
+        :columns="tableColumns"
+        :data="tableData"
+        row-key="id"
+        selectable
+        striped
+        bordered
+        :loading="tableLoading"
+        row-clickable
+        @row-click="onTableRowClick"
+        @sort-change="onTableSort"
+      >
+        <template #cell-status="{ row }">
+          <Tag :type="row.status === '启用' ? 'success' : 'warning'" size="sm" variant="light">{{ row.status }}</Tag>
+        </template>
+      </Table>
+      <Toolbar style="margin-top: 12px">
+        <Button size="sm" variant="outline" @click="tableLoading = !tableLoading">
+          {{ tableLoading ? '停止加载' : '模拟加载' }}
+        </Button>
+        <span v-if="tableSelection.length" class="demo-hint">已选择 {{ tableSelection.length }} 项</span>
+      </Toolbar>
     </section>
 
     <!-- Dialog -->
@@ -260,7 +354,7 @@
     <!-- Drawer -->
     <section class="demo-section">
       <h2>Drawer</h2>
-      <Space>
+      <Space wrap>
         <Button @click="openDrawer('left')">Left</Button>
         <Button @click="openDrawer('right')">Right</Button>
         <Button @click="openDrawer('top')">Top</Button>
@@ -274,7 +368,7 @@
     <!-- Toast / Message -->
     <section class="demo-section">
       <h2>Toast & Message</h2>
-      <Space>
+      <Space wrap>
         <Button @click="showMsg('info')">Info</Button>
         <Button type="success" @click="showMsg('success')">Success</Button>
         <Button type="warning" @click="showMsg('warning')">Warning</Button>
@@ -285,7 +379,7 @@
     <!-- Tooltip -->
     <section class="demo-section">
       <h2>Tooltip</h2>
-      <Space>
+      <Space wrap>
         <Tooltip content="顶部提示"><Button size="sm">Top</Button></Tooltip>
         <Tooltip content="底部提示" placement="bottom"><Button size="sm">Bottom</Button></Tooltip>
       </Space>
@@ -302,7 +396,7 @@
     <!-- Loading -->
     <section class="demo-section">
       <h2>Loading</h2>
-      <Space>
+      <Space wrap>
         <Loading size="sm" />
         <Loading size="md" />
         <Loading size="lg" />
@@ -384,29 +478,63 @@
           <List :data="[]" empty-text="暂无数据，请稍后再试" />
         </Col>
       </Row>
+      <Divider dashed>ListItem</Divider>
+      <ListItem title="独立列表项" description="ListItem 基础用法" arrow clickable @click="onListItemClick({ title: '独立列表项' }, 0)" />
+    </section>
+
+    <!-- ProductCard & ProductList -->
+    <section class="demo-section">
+      <h2>ProductCard & ProductList <Tag>商品</Tag></h2>
+      <Row :gutter="16">
+        <Col :span="24" :md="12">
+          <ProductCard
+            title="无线降噪耳机"
+            status="热销"
+            description="主动降噪，长续航"
+            :stock="32"
+            :price="399"
+            :tags="['数码', '新品']"
+            clickable
+          />
+        </Col>
+        <Col :span="24" :md="12">
+          <ProductList :data="productData" layout="grid" bordered clickable @item-click="onProductClick" />
+        </Col>
+      </Row>
+    </section>
+
+    <!-- TodoTask & TodoTaskList -->
+    <section class="demo-section">
+      <h2>TodoTask & TodoTaskList <Tag>待办</Tag></h2>
+      <Row :gutter="16">
+        <Col :span="24" :md="12">
+          <TodoTask title="完成 NKUI 文档" category="work" due-date="今天" :checked="false" size="lg" />
+          <TodoTask style="margin-top: 8px" title="设计评审" category="urgent" due-date="明天" :checked="true" />
+        </Col>
+        <Col :span="24" :md="12">
+          <TodoTaskList :data="todoData" bordered @checked-change="onTodoCheckedChange" />
+        </Col>
+      </Row>
     </section>
 
     <!-- TopNav -->
     <section class="demo-section">
       <h2>TopNav</h2>
-      <TopNav :items="navItems" logo="NKUI" />
+      <TopNav v-model="activeNav" :items="navItems" logo="NKUI" />
     </section>
 
     <!-- BottomTab -->
     <section class="demo-section">
       <h2>BottomTab</h2>
-      <BottomTab :items="[
-        { value: 'home', label: '首页', icon: 'home' },
-        { value: 'search', label: '搜索', icon: 'search' },
-        { value: 'user', label: '我的', icon: 'user' },
-      ]" />
+      <BottomTab v-model="activeTab" :items="bottomTabItems" />
       <Divider />
-      <h3>Fixed at bottom</h3>
-      <BottomTab :items="[
-        { value: 'home', label: '首页', icon: 'home' },
-        { value: 'search', label: '搜索', icon: 'search' },
-        { value: 'user', label: '我的', icon: 'user' },
-      ]" fixed />
+      <Space wrap>
+        <Button size="sm" variant="outline" @click="fixedTabVisible = !fixedTabVisible">
+          {{ fixedTabVisible ? '隐藏 Fixed BottomTab' : '显示 Fixed BottomTab' }}
+        </Button>
+        <span class="demo-hint">Fixed 模式将固定在视口底部</span>
+      </Space>
+      <BottomTab v-if="fixedTabVisible" v-model="activeTab" :items="bottomTabItems" fixed />
     </section>
 
     <!-- Calendar -->
@@ -437,7 +565,8 @@
       <VideoPlayer
         src="https://www.w3schools.com/html/mov_bbb.mp4"
         poster="https://www.w3schools.com/html/img_girl.jpg"
-        width="400px"
+        width="100%"
+        max-width="400px"
       />
     </section>
 
@@ -496,18 +625,13 @@
     <!-- PdfViewer -->
     <section class="demo-section">
       <h2>PdfViewer</h2>
-      <PdfViewer
-        src="https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
-        height="400px"
-      />
+      <PdfViewer src="/sample.pdf" height="400px" />
     </section>
 
     <!-- MarkdownViewer -->
     <section class="demo-section">
       <h2>MarkdownViewer</h2>
-      <MarkdownViewer
-        content="# Hello NKUI\n\nThis is **bold** and *italic* text.\n\n- Item 1\n- Item 2\n- Item 3\n\n> A blockquote example.\n\n`inline code` and a [link](https://example.com)."
-      />
+      <MarkdownViewer :content="markdownContent" />
     </section>
 
     <!-- MusicPlayer -->
@@ -515,6 +639,7 @@
       <h2>MusicPlayer</h2>
       <Space vertical>
         <MusicPlayer
+          src="/sample.wav"
           title="晴天"
           artist="周杰伦"
           size="sm"
@@ -522,12 +647,14 @@
           :current-time="45"
         />
         <MusicPlayer
+          src="/sample.wav"
           title="七里香"
           artist="周杰伦"
           size="md"
           :duration="180"
         />
         <MusicPlayer
+          src="/sample.wav"
           title="夜曲"
           artist="周杰伦"
           size="lg"
@@ -539,7 +666,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { reactive, ref } from 'vue'
 import { useTheme } from './composables/useTheme'
 import {
   NkIcon as Icon,
@@ -585,6 +712,17 @@ import {
   NkPdfViewer as PdfViewer,
   NkMarkdownViewer as MarkdownViewer,
   NkMusicPlayer as MusicPlayer,
+  NkTable as Table,
+  NkForm as Form,
+  NkFormItem as FormItem,
+  NkPageHeader as PageHeader,
+  NkToolbar as Toolbar,
+  NkTextarea as Textarea,
+  NkListItem as ListItem,
+  NkProductCard as ProductCard,
+  NkProductList as ProductList,
+  NkTodoTask as TodoTask,
+  NkTodoTaskList as TodoTaskList,
   NKMessage,
 } from './components'
 
@@ -597,6 +735,7 @@ addIcon('moon', '<svg viewBox="0 0 16 16"><path d="M6 .278a.768.768 0 0 1 .08.85
 
 const types = ['primary', 'success', 'warning', 'danger'] as const
 const v = ref('')
+const bio = ref('')
 const sw1 = ref(true)
 const sw2 = ref(false)
 const cb = ref(false)
@@ -652,9 +791,99 @@ const tabItems = [
   { label: 'Tab 4', value: 4 },
 ]
 const page = ref(1)
+const page2 = ref(1)
+const activeNav = ref('home')
+const activeTab = ref('home')
+const fixedTabVisible = ref(false)
 const dlgOpen = ref(false)
 const drVisible = ref(false)
 const drDir = ref<'left' | 'right' | 'top' | 'bottom'>('right')
+
+const toolbarKeyword = ref('')
+const toolbarRole = ref('')
+
+const formRef = ref<any>(null)
+const formModel = reactive({
+  name: '',
+  email: '',
+  role: '',
+  remark: '',
+})
+const formRules = {
+  name: [{ required: true, message: '请输入姓名' }],
+  email: [
+    { required: true, message: '请输入邮箱' },
+    { pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: '邮箱格式不正确' },
+  ],
+  role: [{ required: true, message: '请选择角色' }],
+}
+const roleOptions = [
+  { label: '管理员', value: 'admin' },
+  { label: '普通用户', value: 'user' },
+]
+
+function onFormSubmit(model: Record<string, any>) {
+  NKMessage.success(`提交成功: ${model.name}`)
+}
+
+function resetForm() {
+  formRef.value?.resetFields()
+}
+
+const tableColumns = [
+  { key: 'name', title: '姓名', sortable: true },
+  { key: 'role', title: '角色' },
+  { key: 'status', title: '状态' },
+  { key: 'score', title: '评分', align: 'right' as const, sortable: true, width: 90 },
+]
+const tableData = [
+  { id: 1, name: '张三', role: '管理员', status: '启用', score: 98 },
+  { id: 2, name: '李四', role: '编辑', status: '启用', score: 86 },
+  { id: 3, name: '王五', role: '访客', status: '停用', score: 72 },
+  { id: 4, name: '赵六', role: '编辑', status: '启用', score: 91 },
+]
+const tableSelection = ref<any[]>([])
+const tableLoading = ref(false)
+
+function onTableRowClick(row: any) {
+  NKMessage.info(`点击行: ${row.name}`)
+}
+
+function onTableSort(payload: { key: string; order: string | null }) {
+  NKMessage.info(`排序: ${payload.key} ${payload.order ?? ''}`)
+}
+
+const productData = [
+  { title: '机械键盘', status: '新品', description: '87 键热插拔', stock: 18, price: 299, tags: ['数码'] },
+  { title: '桌面音箱', status: '热销', description: '2.0 声道', stock: 6, price: 199, tags: ['影音'] },
+]
+const todoData = [
+  { title: '整理需求文档', category: 'work', dueDate: '今天', checked: false },
+  { title: '代码评审', category: 'urgent', dueDate: '明天', checked: true },
+  { title: '健身 30 分钟', category: 'health', dueDate: '今晚', checked: false },
+]
+
+function onProductClick(item: any) {
+  NKMessage.info(`查看商品: ${item.title}`)
+}
+
+function onTodoCheckedChange(item: any, _index: number, checked: boolean) {
+  NKMessage.info(`${item.title}: ${checked ? '已完成' : '未完成'}`)
+}
+
+const markdownContent = [
+  '# Hello NKUI',
+  '',
+  'This is **bold** and *italic* text.',
+  '',
+  '- Item 1',
+  '- Item 2',
+  '- Item 3',
+  '',
+  '> A blockquote example.',
+  '',
+  '`inline code` and a [link](https://example.com).',
+].join('\n')
 
 function openDrawer(dir: string) {
   drDir.value = dir as any
@@ -688,10 +917,23 @@ function onListItemClick(item: any, index: number) {
 
 <style lang="scss">
 .app {
-  max-width: 1000px;
+  width: 100%;
+  max-width: 1400px;
   margin: 0 auto;
   padding: $nk-spacing-3xl $nk-spacing-lg;
   transition: color 0.3s, background-color 0.3s;
+
+  @media (min-width: 1920px) {
+    max-width: 1760px;
+  }
+
+  @media (min-width: 2560px) {
+    max-width: 2200px;
+  }
+
+  @media (max-width: 640px) {
+    padding: $nk-spacing-xl $nk-spacing-md;
+  }
 }
 
 .app-header {
@@ -701,6 +943,7 @@ function onListItemClick(item: any, index: number) {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
+    gap: $nk-spacing-md;
   }
 
   h1 { font-size: $nk-font-size-3xl; }
@@ -734,13 +977,23 @@ function onListItemClick(item: any, index: number) {
   background: $nk-color-neutral-0;
   transition: all 0.3s;
 
+  @media (max-width: 640px) {
+    padding: $nk-spacing-lg;
+  }
+
   h2 {
     font-size: $nk-font-size-xl;
     margin-bottom: $nk-spacing-lg;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: $nk-spacing-sm;
   }
+}
+
+.demo-hint {
+  font-size: $nk-font-size-sm;
+  color: $nk-color-neutral-500;
 }
 
 .grid-box {

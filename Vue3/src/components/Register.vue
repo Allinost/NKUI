@@ -70,13 +70,13 @@
       </div>
       <div class="nk-register__actions">
         <Button
+          native-type="submit"
           :type="submitType"
           variant="solid"
           :size="btnSize"
           block
           :loading="loading"
           :disabled="disabled"
-          @click="onSubmit"
         >
           {{ submitText }}
         </Button>
@@ -89,7 +89,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, computed } from 'vue'
+import { reactive, computed, watch } from 'vue'
 import Input from './Input.vue'
 import Button from './Button.vue'
 
@@ -154,6 +154,10 @@ const emit = defineEmits<{
 const formData = reactive({ ...props.modelValue })
 const errors = reactive({ username: '', email: '', password: '', confirmPassword: '' })
 
+watch(() => props.modelValue, (value) => {
+  if (value) Object.assign(formData, value)
+}, { deep: true })
+
 const inputSize = computed(() => {
   const map = { sm: 'sm' as const, md: 'md' as const, lg: 'lg' as const }
   return map[props.size]
@@ -191,6 +195,7 @@ function validate(): boolean {
 
 function onFieldChange(field: string, value: string) {
   formData[field as keyof typeof formData] = value
+  if (field in errors) errors[field as keyof typeof errors] = ''
   emit('update:modelValue', { ...formData })
 }
 

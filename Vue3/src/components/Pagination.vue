@@ -1,8 +1,10 @@
 <template>
   <div v-if="total > 0" class="nk-pagination" :class="`nk-pagination--${size}`">
     <button
+      type="button"
       class="nk-pagination__btn"
-      :disabled="modelValue <= 1"
+      aria-label="上一页"
+      :disabled="disabled || modelValue <= 1"
       @click="go(modelValue - 1)"
     >
       <nk-icon name="arrow-left" size="xs" />
@@ -12,15 +14,19 @@
       <span v-if="page === '...'" class="nk-pagination__ellipsis">...</span>
       <button
         v-else
+        type="button"
         class="nk-pagination__btn"
         :class="{ 'nk-pagination__btn--active': page === modelValue }"
+        :aria-current="page === modelValue ? 'page' : undefined"
         @click="go(Number(page))"
       >{{ page }}</button>
     </template>
 
     <button
+      type="button"
       class="nk-pagination__btn"
-      :disabled="modelValue >= totalPages"
+      aria-label="下一页"
+      :disabled="disabled || modelValue >= totalPages"
       @click="go(modelValue + 1)"
     >
       <nk-icon name="arrow-right" size="xs" />
@@ -34,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import NkIcon from './Icon.vue'
 
 defineOptions({ name: 'NkPagination' })
@@ -74,10 +80,37 @@ function onPageSizeChange(event: Event) {
 
 const totalPages = computed(() => Math.max(1, Math.ceil(props.total / props.pageSize)))
 
+const isMobile = ref(
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(max-width: 640px)').matches
+    : false,
+)
+let mobileMedia: MediaQueryList | null = null
+
+function onMobileMediaChange(event: MediaQueryListEvent) {
+  isMobile.value = event.matches
+}
+
+onMounted(() => {
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    mobileMedia = window.matchMedia('(max-width: 640px)')
+    isMobile.value = mobileMedia.matches
+    mobileMedia.addEventListener('change', onMobileMediaChange)
+  }
+})
+
+onBeforeUnmount(() => {
+  mobileMedia?.removeEventListener('change', onMobileMediaChange)
+})
+
+const effectiveMax = computed(() =>
+  isMobile.value ? Math.min(props.maxPageButtons, 5) : props.maxPageButtons,
+)
+
 const pageButtons = computed(() => {
   const total = totalPages.value
   const current = props.modelValue
-  const max = props.maxPageButtons
+  const max = Math.max(3, effectiveMax.value)
   const half = Math.floor(max / 2)
 
   if (total <= max) {
@@ -183,5 +216,27 @@ $sizes: (
     color: $nk-color-neutral-700;
     font-size: $nk-font-size-sm;
     cursor: pointer;
+  }
+
+  @media (max-width: 640px) {
+    .nk-pagination {
+      gap: 2px;
+
+      &__btn {
+        min-width: 26px;
+        height: 28px;
+        font-size: 11px;
+      }
+
+      &__ellipsis {
+        min-width: 20px;
+      }
+
+      &__total {
+        margin-left: 0;
+        width: 100%;
+        margin-top: 4px;
+      }
+    }
   }
 </style>

@@ -54,13 +54,28 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{ 'update:modelValue': [value: any]; change: [value: any] }>()
 
-const activeValue = ref(props.modelValue || props.items[0]?.value)
+function firstEnabledValue() {
+  return (props.items.find((item) => !item.disabled) || props.items[0])?.value
+}
+
+const activeValue = ref<string | number | undefined>(
+  props.modelValue !== undefined && props.modelValue !== '' ? props.modelValue : firstEnabledValue(),
+)
 const headerRef = ref<HTMLElement | null>(null)
 const tabRefs = ref<HTMLElement[]>([])
 const inkStyle = ref<Record<string, string>>({})
 
-watch(() => props.modelValue, (v) => { if (v !== undefined) activeValue.value = v })
-watch(activeValue, (v) => { emit('update:modelValue', v); emit('change', v) })
+watch(() => props.modelValue, (v) => {
+  if (v !== undefined && v !== '' && v !== activeValue.value) activeValue.value = v
+})
+
+// 异步加载 items 后，若当前值不存在则回退到首个可用项
+watch(() => props.items, (items) => {
+  if (!items.some((item) => item.value === activeValue.value && !item.disabled)) {
+    const next = firstEnabledValue()
+    if (next !== undefined) activeValue.value = next
+  }
+}, { deep: true })
 
 // 窄屏下标签横向滚动时，保证当前激活项始终可见
 watch(activeValue, () => {
@@ -86,7 +101,8 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', updateInk)
 })
 
-function tabElement(value: string | number): HTMLElement | undefined {
+function tabElement(value: string | number | undefined): HTMLElement | undefined {
+  if (value === undefined) return undefined
   const index = props.items.findIndex((item) => item.value === value)
   return index >= 0 ? tabRefs.value[index] : undefined
 }
@@ -102,14 +118,16 @@ function updateInk() {
   const headerRect = header.getBoundingClientRect()
   const rect = tab.getBoundingClientRect()
   inkStyle.value = {
-    left: `${Math.round(rect.left - headerRect.left)}px`,
+    left: `${Math.round(rect.left - headerRect.left + header.scrollLeft)}px`,
     width: `${Math.round(rect.width)}px`,
   }
 }
 
 function select(item: TabItem) {
-  if (item.disabled) return
+  if (item.disabled || item.value === activeValue.value) return
   activeValue.value = item.value
+  emit('update:modelValue', item.value)
+  emit('change', item.value)
 }
 
 function onKeydown(event: KeyboardEvent, index: number) {

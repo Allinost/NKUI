@@ -61,6 +61,11 @@ import NkProductCard from '../../../Vue3/src/components/ProductCard.vue'
 import NkProductList from '../../../Vue3/src/components/ProductList.vue'
 import NkTodoTask from '../../../Vue3/src/components/TodoTask.vue'
 import NkTodoTaskList from '../../../Vue3/src/components/TodoTaskList.vue'
+import NkTable from '../../../Vue3/src/components/Table.vue'
+import NkForm from '../../../Vue3/src/components/Form.vue'
+import NkFormItem from '../../../Vue3/src/components/FormItem.vue'
+import NkPageHeader from '../../../Vue3/src/components/PageHeader.vue'
+import NkToolbar from '../../../Vue3/src/components/Toolbar.vue'
 import { addIcon } from '../../../Vue3/src/utils/icon-registry'
 import { NKMessage, showToast } from '../../../Vue3/src/utils/message'
 import '../../../Vue3/src/styles/_theme.css'
@@ -112,6 +117,8 @@ export default {
       [NkMusicPlayer, 'MusicPlayer'],
       [NkProductCard, 'ProductCard'], [NkProductList, 'ProductList'],
       [NkTodoTask, 'TodoTask'], [NkTodoTaskList, 'TodoTaskList'],
+      [NkTable, 'Table'], [NkForm, 'Form'], [NkFormItem, 'FormItem'],
+      [NkPageHeader, 'PageHeader'], [NkToolbar, 'Toolbar'],
     ]
     componentMap.forEach(([comp, name]) => app.component(name, comp))
     app.component('Demo', DemoBlock)

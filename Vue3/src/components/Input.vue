@@ -3,16 +3,16 @@
     class="nk-input"
     :class="[
       `nk-input--${size}`,
-      { 'nk-input--disabled': disabled, 'nk-input--error': !!error, 'nk-input--focused': isFocused }
+      { 'nk-input--disabled': disabled, 'nk-input--error': !!fieldError, 'nk-input--focused': isFocused }
     ]"
   >
-    <label v-if="label" class="nk-input__label" :for="inputId">{{ label }}</label>
+    <label v-if="label" class="nk-input__label" :for="resolvedId">{{ label }}</label>
     <div class="nk-input__wrapper">
       <span v-if="prefixIcon" class="nk-input__prefix">
         <nk-icon :name="prefixIcon" size="sm" />
       </span>
       <input
-        :id="inputId"
+        :id="resolvedId"
         ref="inputRef"
         class="nk-input__inner"
         :type="type"
@@ -23,6 +23,8 @@
         :maxlength="maxlength"
         :name="name"
         :autocomplete="autocomplete"
+        :aria-invalid="fieldError ? 'true' : undefined"
+        :aria-describedby="fieldError ? `${resolvedId}-error` : undefined"
         @input="onInput"
         @focus="onFocus"
         @blur="onBlur"
@@ -36,17 +38,18 @@
       >
         <nk-icon name="close" size="xs" />
       </button>
-      <span v-if="suffixIcon && !clearable" class="nk-input__suffix">
+      <span v-if="suffixIcon && !(clearable && modelValue)" class="nk-input__suffix">
         <nk-icon :name="suffixIcon" size="sm" />
       </span>
     </div>
-    <p v-if="error" class="nk-input__error">{{ error }}</p>
+    <p v-if="error" :id="`${resolvedId}-error`" class="nk-input__error" role="alert">{{ error }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, getCurrentInstance } from 'vue'
+import { computed, ref, inject, getCurrentInstance } from 'vue'
 import NkIcon from './Icon.vue'
+import { NK_FORM_ITEM_KEY } from '../utils/form'
 
 defineOptions({ name: 'NkInput' })
 
@@ -67,6 +70,7 @@ const props = withDefaults(defineProps<{
   maxlength?: number
   name?: string
   autocomplete?: string
+  id?: string
 }>(), {
   modelValue: '',
   type: 'text',
@@ -90,6 +94,9 @@ const isFocused = ref(false)
 const inputRef = ref<HTMLInputElement>()
 const instance = getCurrentInstance()
 const inputId = `nk-input-${instance ? instance.uid : ++inputIdCounter}`
+const injectedItem = inject(NK_FORM_ITEM_KEY, null)
+const resolvedId = computed(() => props.id || injectedItem?.id || inputId)
+const fieldError = computed(() => props.error || injectedItem?.error?.value || '')
 
 function onInput(e: Event) {
   emit('update:modelValue', (e.target as HTMLInputElement).value)

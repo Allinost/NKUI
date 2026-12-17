@@ -4,7 +4,7 @@
     :class="[`nk-tag--${type}`, `nk-tag--${variant}`, `nk-tag--${size}`, { 'nk-tag--round': round }]"
   >
     <slot />
-    <button v-if="closable" class="nk-tag__close" @click="$emit('close')">
+    <button v-if="closable" type="button" class="nk-tag__close" aria-label="关闭" @click="$emit('close')">
       <nk-icon name="close" size="xs" />
     </button>
   </span>

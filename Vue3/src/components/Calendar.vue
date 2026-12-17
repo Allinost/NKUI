@@ -1,9 +1,9 @@
 <template>
   <div class="nk-calendar" :class="`nk-calendar--${size}`">
     <div class="nk-calendar__header">
-      <button class="nk-calendar__arrow" @click="prevMonth"><Icon name="arrow-left" size="xs" /></button>
+      <button type="button" class="nk-calendar__arrow" aria-label="上个月" @click="prevMonth"><Icon name="arrow-left" size="xs" /></button>
       <span class="nk-calendar__title">{{ year }}年{{ month + 1 }}月</span>
-      <button class="nk-calendar__arrow" @click="nextMonth"><Icon name="arrow-right" size="xs" /></button>
+      <button type="button" class="nk-calendar__arrow" aria-label="下个月" @click="nextMonth"><Icon name="arrow-right" size="xs" /></button>
     </div>
     <div class="nk-calendar__weekdays">
       <div v-for="d in weekDays" :key="d" class="nk-calendar__weekday">{{ d }}</div>
@@ -19,7 +19,14 @@
           'nk-calendar__cell--selected': day && isSelected(day),
           'nk-calendar__cell--disabled': day && isDisabled(day),
         }"
+        :role="day ? 'button' : undefined"
+        :tabindex="day && !isDisabled(day) ? 0 : undefined"
+        :aria-label="day ? `${day.getFullYear()}年${day.getMonth() + 1}月${day.getDate()}日` : undefined"
+        :aria-disabled="day && isDisabled(day) ? 'true' : undefined"
+        :aria-pressed="day && isSelected(day) ? 'true' : undefined"
         @click="day && !isDisabled(day) && select(day)"
+        @keydown.enter.prevent="day && !isDisabled(day) && select(day)"
+        @keydown.space.prevent="day && !isDisabled(day) && select(day)"
       >
         <span v-if="day" class="nk-calendar__day">{{ day.getDate() }}</span>
       </div>

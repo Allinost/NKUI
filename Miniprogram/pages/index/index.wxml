@@ -261,5 +261,69 @@
     <nk-list data="{{listData}}" size="md" bordered="{{true}}" itemArrow="{{true}}" bind:itemClick="onListItemClick" />
     <nk-divider />
     <nk-list data="{{emptyData}}" size="sm" emptyText="暂无数据" />
+    <nk-divider dashed />
+    <nk-list-item title="独立列表项" description="ListItem 基础用法" arrow="{{true}}" clickable="{{true}}" />
+  </view>
+
+  <view class="demo-section">
+    <text class="title">Textarea 文本域</text>
+    <nk-textarea placeholder="请输入内容" clearable />
+    <nk-textarea placeholder="禁用状态" disabled />
+  </view>
+
+  <view class="demo-section">
+    <text class="title">Space 间距 & Icon 图标</text>
+    <nk-space direction="vertical" size="md">
+      <nk-button size="sm">垂直排列 A</nk-button>
+      <nk-button size="sm" variant="outline">垂直排列 B</nk-button>
+    </nk-space>
+    <view class="demo-row" style="margin-top:16rpx">
+      <nk-icon name="home" size="lg" />
+      <nk-icon name="search" size="lg" />
+      <nk-icon name="user" size="lg" />
+    </view>
+  </view>
+
+  <view class="demo-section">
+    <text class="title">ProductCard & ProductList</text>
+    <nk-product-card title="无线降噪耳机" status="热销" description="主动降噪，长续航" price="{{399}}" stock="{{32}}" tags="{{productTags}}" clickable="{{true}}" />
+    <nk-divider />
+    <nk-product-list data="{{productData}}" layout="grid" bordered="{{true}}" clickable="{{true}}" />
+  </view>
+
+  <view class="demo-section">
+    <text class="title">TodoTask & TodoTaskList</text>
+    <nk-todo-task title="完成 NKUI 文档" category="work" dueDate="今天" size="lg" />
+    <nk-divider />
+    <nk-todo-task-list data="{{todoData}}" bordered="{{true}}" />
+  </view>
+
+  <view class="demo-section">
+    <text class="title">VideoPlayer 视频播放</text>
+    <nk-video-player src="https://www.w3schools.com/html/mov_bbb.mp4" poster="https://www.w3schools.com/html/img_girl.jpg" height="360rpx" />
+  </view>
+
+  <view class="demo-section">
+    <text class="title">ImageGallery & ImageCarousel</text>
+    <nk-image-gallery images="{{galleryImages}}" columns="{{5}}" maxCount="{{9}}" />
+    <view style="height:16rpx" />
+    <nk-image-carousel images="{{carouselImages}}" height="320rpx" autoPlay="{{true}}" preview="{{true}}" />
+  </view>
+
+  <view class="demo-section">
+    <text class="title">Weather 天气</text>
+    <nk-weather city="北京" temperature="26" weather="晴" humidity="{{60}}" wind="3级 东南风" tempHigh="28" tempLow="18" />
+  </view>
+
+  <view class="demo-section">
+    <text class="title">PdfViewer & MarkdownViewer</text>
+    <nk-pdf-viewer src="https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf" height="400rpx" />
+    <view style="height:16rpx" />
+    <nk-markdown-viewer content="# Hello NKUI&#10;&#10;This is **bold** and *italic*." />
+  </view>
+
+  <view class="demo-section">
+    <text class="title">MusicPlayer 音乐播放</text>
+    <nk-music-player title="晴天" artist="周杰伦" size="md" duration="{{180}}" />
   </view>
 </view>

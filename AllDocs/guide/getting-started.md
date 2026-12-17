@@ -88,9 +88,10 @@ app.mount('#app')
 
 | 特性 | Vue3 | 微信小程序 |
 |------|------|-----------|
-| 组件数量 | 22 | 15 |
-| 样式方案 | SCSS + 变量 | 纯 CSS + tokens.wxss |
+| 组件数量 | 54 个导出组件 | 48 个组件目录 |
+| 样式方案 | SCSS + CSS 变量 Token | WXSS + tokens.wxss |
 | 注册方式 | 按需导入 / 全局安装 | app.json usingComponents |
+| 响应式 | 内置断点与移动端布局 | rpx 自适应 |
 | 单元测试 | — | — |
 | 构建工具 | Vite | 微信开发者工具 |
 

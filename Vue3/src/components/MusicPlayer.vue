@@ -16,14 +16,14 @@
         <div class="nk-music-player__time" v-if="duration">{{ formatTime(currentTime) }} / {{ formatTime(duration) }}</div>
       </div>
       <div class="nk-music-player__controls">
-        <button class="nk-music-player__btn" @click.stop="prevTrack" :disabled="!prevEnabled">
+        <button type="button" class="nk-music-player__btn" aria-label="上一首" @click.stop="prevTrack" :disabled="!prevEnabled">
           <svg viewBox="0 0 16 16" width="16" height="16"><path d="M3.5 1a.5.5 0 0 1 .5.5V7l6-5.5v11L4 9v5.5a.5.5 0 0 1-1 0v-13A.5.5 0 0 1 3.5 1zm8 0a.5.5 0 0 1 .5.5v13a.5.5 0 0 1-1 0v-13a.5.5 0 0 1 .5-.5z" fill="currentColor"/></svg>
         </button>
-        <button class="nk-music-player__btn nk-music-player__btn--play" @click.stop="togglePlay">
+        <button type="button" class="nk-music-player__btn nk-music-player__btn--play" :aria-label="playing ? '暂停' : '播放'" @click.stop="togglePlay">
           <svg v-if="playing" viewBox="0 0 16 16" width="20" height="20"><path d="M5 3a1 1 0 0 1 1 1v8a1 1 0 0 1-2 0V4a1 1 0 0 1 1-1zm6 0a1 1 0 0 1 1 1v8a1 1 0 0 1-2 0V4a1 1 0 0 1 1-1z" fill="currentColor"/></svg>
           <svg v-else viewBox="0 0 16 16" width="20" height="20"><path d="M11.596 8.697l-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z" fill="currentColor"/></svg>
         </button>
-        <button class="nk-music-player__btn" @click.stop="nextTrack" :disabled="!nextEnabled">
+        <button type="button" class="nk-music-player__btn" aria-label="下一首" @click.stop="nextTrack" :disabled="!nextEnabled">
           <svg viewBox="0 0 16 16" width="16" height="16"><path d="M12.5 1a.5.5 0 0 0-.5.5V7l-6-5.5v11l6-5.5v5.5a.5.5 0 0 0 1 0v-13A.5.5 0 0 0 12.5 1zM3.5 1a.5.5 0 0 0-.5.5v13a.5.5 0 0 0 1 0v-13A.5.5 0 0 0 3.5 1z" fill="currentColor"/></svg>
         </button>
       </div>
@@ -163,6 +163,7 @@ watch(() => props.src, () => {
 .nk-music-player {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   background: $nk-color-neutral-0;
   border: 1px solid $nk-color-neutral-200;
   border-radius: $nk-radius-lg;

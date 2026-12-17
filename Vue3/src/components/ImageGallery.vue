@@ -1,11 +1,15 @@
 <template>
-  <div class="nk-image-gallery" :style="gridStyle">
+  <div class="nk-image-gallery" :class="{ 'nk-image-gallery--dense': columnCount > 3 }" :style="gridStyle">
     <div
-      v-for="(img, idx) in resolvedImages"
+      v-for="(img, idx) in visibleImages"
       :key="idx"
       class="nk-image-gallery__item"
-      :class="{ 'nk-image-gallery__item--more': maxCount && idx >= maxCount }"
+      role="button"
+      tabindex="0"
+      :aria-label="`预览图片 ${idx + 1}`"
       @click="openPreview(idx)"
+      @keydown.enter.prevent="openPreview(idx)"
+      @keydown.space.prevent="openPreview(idx)"
     >
       <img
         :src="getImageUrl(img)"
@@ -13,33 +17,38 @@
         class="nk-image-gallery__img"
         loading="lazy"
       />
-      <div v-if="maxCount && idx === maxCount - 1 && resolvedImages.length > maxCount" class="nk-image-gallery__more">
-        +{{ resolvedImages.length - maxCount }}
+      <div v-if="hasMore && idx === visibleImages.length - 1" class="nk-image-gallery__more">
+        +{{ resolvedImages.length - visibleImages.length }}
       </div>
     </div>
   </div>
 
   <Teleport to="body">
     <div v-if="previewVisible" class="nk-image-gallery__preview-mask" @click.self="closePreview">
-      <button class="nk-image-gallery__preview-close" @click="closePreview">
+      <button type="button" class="nk-image-gallery__preview-close" aria-label="关闭预览" @click="closePreview">
         <svg viewBox="0 0 16 16" width="20" height="20"><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/></svg>
       </button>
       <button
         v-if="resolvedImages.length > 1"
+        type="button"
         class="nk-image-gallery__preview-nav nk-image-gallery__preview-nav--prev"
+        aria-label="上一张"
         @click="previewIndex = (previewIndex - 1 + resolvedImages.length) % resolvedImages.length"
       >
         <svg viewBox="0 0 16 16" width="24" height="24"><path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"/></svg>
       </button>
       <button
         v-if="resolvedImages.length > 1"
+        type="button"
         class="nk-image-gallery__preview-nav nk-image-gallery__preview-nav--next"
+        aria-label="下一张"
         @click="previewIndex = (previewIndex + 1) % resolvedImages.length"
       >
         <svg viewBox="0 0 16 16" width="24" height="24"><path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z"/></svg>
       </button>
       <img
         :src="getImageUrl(resolvedImages[previewIndex])"
+        :alt="getImageAlt(resolvedImages[previewIndex])"
         class="nk-image-gallery__preview-img"
         @click="resolvedImages.length > 1 && (previewIndex = (previewIndex + 1) % resolvedImages.length)"
       />
@@ -51,7 +60,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
 
 defineOptions({ name: 'NkImageGallery' })
 
@@ -76,11 +85,23 @@ const resolvedImages = computed(() =>
   props.images.map(img => typeof img === 'string' ? { url: img, alt: '' } : img)
 )
 
+const visibleImages = computed(() => {
+  if (props.maxCount && props.maxCount > 0) return resolvedImages.value.slice(0, props.maxCount)
+  return resolvedImages.value
+})
+
+const hasMore = computed(() => resolvedImages.value.length > visibleImages.value.length)
+
+const columnCount = computed(() => {
+  const count = visibleImages.value.length || props.columns
+  return Math.max(1, Math.min(props.columns, count))
+})
+
 function getImageUrl(img: GalleryImage) { return img.url }
 function getImageAlt(img: GalleryImage) { return img.alt ?? '' }
 
 const gridStyle = computed(() => ({
-  gridTemplateColumns: `repeat(${Math.min(props.columns, props.images.length)}, 1fr)`,
+  '--nk-gallery-columns': String(columnCount.value),
   gap: props.gap,
 }))
 
@@ -89,7 +110,7 @@ const previewIndex = ref(0)
 
 function openPreview(idx: number) {
   if (!props.preview) return
-  if (props.maxCount && idx >= props.maxCount) return
+  if (idx < 0 || idx >= visibleImages.value.length) return
   previewIndex.value = idx
   previewVisible.value = true
 }
@@ -97,11 +118,25 @@ function openPreview(idx: number) {
 function closePreview() {
   previewVisible.value = false
 }
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') closePreview()
+}
+
+watch(previewVisible, (value) => {
+  if (value) document.addEventListener('keydown', onKeydown)
+  else document.removeEventListener('keydown', onKeydown)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', onKeydown)
+})
 </script>
 
 <style lang="scss" scoped>
 .nk-image-gallery {
   display: grid;
+  grid-template-columns: repeat(var(--nk-gallery-columns, 4), minmax(0, 1fr));
   overflow: hidden;
   border-radius: $nk-radius-md;
 
@@ -117,8 +152,15 @@ function closePreview() {
       opacity: 0.85;
     }
 
-    &--more {
-      pointer-events: none;
+    &:focus-visible {
+      outline: 2px solid $nk-color-primary-500;
+      outline-offset: 2px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    &--dense {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 

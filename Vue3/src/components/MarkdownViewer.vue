@@ -1,7 +1,7 @@
 <template>
   <div class="nk-markdown-viewer" :class="{ 'nk-markdown-viewer--loading': loading }">
     <div v-if="loading" class="nk-markdown-viewer__loading">
-      <div v-for="n in 4" :key="n" class="nk-markdown-viewer__skeleton" :style="{ width: `${50 + Math.random() * 40}%` }" />
+      <div v-for="(width, n) in skeletonWidths" :key="n" class="nk-markdown-viewer__skeleton" :style="{ width: `${width}%` }" />
     </div>
     <div v-else-if="error" class="nk-markdown-viewer__error">
       <svg viewBox="0 0 16 16" width="32" height="32"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zM5.854 5.146a.5.5 0 1 1 .708-.708L8 6.293l1.646-1.647a.5.5 0 1 1 .708.708L8.707 7l1.647 1.646a.5.5 0 1 1-.708.708L8 7.707l-1.646 1.647a.5.5 0 1 1-.708-.708L7.293 7 5.854 5.854z" fill="currentColor"/></svg>
@@ -49,9 +49,38 @@ watch(() => props.content, (val) => {
   if (val !== undefined) raw.value = val
 }, { immediate: true })
 
+const skeletonWidths = [70, 92, 64, 84]
+
+function sanitizeHtml(html: string): string {
+  if (typeof document === 'undefined') return html
+  const template = document.createElement('template')
+  template.innerHTML = html
+  template.content
+    .querySelectorAll('script, style, iframe, object, embed, link, meta, form, base')
+    .forEach((node) => node.remove())
+  template.content.querySelectorAll('*').forEach((element) => {
+    Array.from(element.attributes).forEach((attr) => {
+      const name = attr.name.toLowerCase()
+      const value = attr.value.trim().toLowerCase()
+      if (name.startsWith('on')) {
+        element.removeAttribute(attr.name)
+      } else if (
+        (name === 'href' || name === 'src' || name === 'xlink:href' || name === 'action') &&
+        (value.startsWith('javascript:') || value.startsWith('vbscript:') || value.startsWith('data:text/html'))
+      ) {
+        element.removeAttribute(attr.name)
+      } else if (name === 'style' && /expression\s*\(|javascript:|vbscript:/i.test(attr.value)) {
+        element.removeAttribute(attr.name)
+      }
+    })
+  })
+  return template.innerHTML
+}
+
 const rendered = computed(() => {
   if (!raw.value) return ''
-  return marked.parse(raw.value, { async: false }) as string
+  const html = marked.parse(raw.value, { async: false }) as string
+  return sanitizeHtml(html)
 })
 </script>
 

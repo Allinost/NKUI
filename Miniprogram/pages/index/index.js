@@ -43,6 +43,32 @@ Page({
       { title: '项目 Delta', description: '用户反馈收集与分析' },
     ],
     emptyData: [],
+    galleryImages: [
+      'https://picsum.photos/id/1/400/400',
+      'https://picsum.photos/id/10/400/400',
+      'https://picsum.photos/id/20/400/400',
+      'https://picsum.photos/id/30/400/400',
+      'https://picsum.photos/id/40/400/400',
+      'https://picsum.photos/id/50/400/400',
+      'https://picsum.photos/id/60/400/400',
+      'https://picsum.photos/id/70/400/400',
+      'https://picsum.photos/id/80/400/400',
+      'https://picsum.photos/id/90/400/400',
+    ],
+    carouselImages: [
+      'https://picsum.photos/id/1/800/500',
+      'https://picsum.photos/id/10/800/500',
+      'https://picsum.photos/id/20/800/500',
+    ],
+    productTags: ['数码', '新品'],
+    productData: [
+      { title: '机械键盘', status: '新品', description: '87 键热插拔', stock: 18, price: 299, tags: ['数码'] },
+      { title: '桌面音箱', status: '热销', description: '2.0 声道', stock: 6, price: 199, tags: ['影音'] },
+    ],
+    todoData: [
+      { title: '整理需求文档', category: 'work', dueDate: '今天', checked: false },
+      { title: '代码评审', category: 'urgent', dueDate: '明天', checked: true },
+    ],
   },
   openDialog() {
     this.selectComponent('#dialog').setData({ visible: true })

@@ -11,6 +11,18 @@
       },
     ]"
   >
+    <div v-if="selectable && data.length" class="nk-table__select-all">
+      <label class="nk-table__select-all-label">
+        <input
+          type="checkbox"
+          aria-label="全选"
+          :checked="allSelected"
+          :indeterminate.prop="partiallySelected"
+          @change="toggleAll"
+        />
+        <span>全选（已选 {{ selection.length }} / {{ data.length }}）</span>
+      </label>
+    </div>
     <div class="nk-table__scroll">
       <table class="nk-table__inner">
         <thead>
@@ -31,8 +43,11 @@
               class="nk-table__cell nk-table__cell--head"
               :class="{ 'nk-table__cell--sortable': col.sortable }"
               :style="{ width: toWidth(col.width), textAlign: col.align || 'left' }"
+              :tabindex="col.sortable ? 0 : undefined"
               :aria-sort="col.sortable ? ariaSort(col.key) : undefined"
               @click="col.sortable && toggleSort(col.key)"
+              @keydown.enter.prevent="col.sortable && toggleSort(col.key)"
+              @keydown.space.prevent="col.sortable && toggleSort(col.key)"
             >
               <span class="nk-table__title">{{ col.title }}</span>
               <span v-if="col.sortable" class="nk-table__sort" aria-hidden="true">{{ sortIndicator(col.key) }}</span>
@@ -243,6 +258,21 @@ defineExpose({
   background: $nk-color-neutral-0;
   overflow: hidden;
 
+  &__select-all {
+    display: none;
+    padding: $nk-spacing-sm $nk-spacing-md;
+    border-bottom: 1px solid $nk-color-neutral-200;
+
+    &-label {
+      display: inline-flex;
+      align-items: center;
+      gap: $nk-spacing-sm;
+      font-size: $nk-font-size-sm;
+      color: $nk-color-neutral-700;
+      cursor: pointer;
+    }
+  }
+
   &__scroll {
     overflow-x: auto;
   }
@@ -276,6 +306,11 @@ defineExpose({
 
       &:hover {
         color: $nk-color-neutral-900;
+      }
+
+      &:focus-visible {
+        outline: 2px solid $nk-color-primary-500;
+        outline-offset: -2px;
       }
     }
 
@@ -346,6 +381,15 @@ defineExpose({
       border: none;
       background: transparent;
       overflow: visible;
+    }
+
+    &--responsive &__select-all {
+      display: flex;
+      align-items: center;
+      margin-bottom: $nk-spacing-sm;
+      border: 1px solid $nk-color-neutral-200;
+      border-radius: $nk-radius-md;
+      background: $nk-color-neutral-0;
     }
 
     &--responsive &__scroll {

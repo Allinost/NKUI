@@ -3,13 +3,13 @@
     class="nk-textarea"
     :class="[
       `nk-textarea--${size}`,
-      { 'nk-textarea--disabled': disabled, 'nk-textarea--error': !!error, 'nk-textarea--focused': isFocused }
+      { 'nk-textarea--disabled': disabled, 'nk-textarea--error': !!fieldError, 'nk-textarea--focused': isFocused }
     ]"
   >
-    <label v-if="label" class="nk-textarea__label" :for="textareaId">{{ label }}</label>
+    <label v-if="label" class="nk-textarea__label" :for="resolvedId">{{ label }}</label>
     <div class="nk-textarea__wrapper">
       <textarea
-        :id="textareaId"
+        :id="resolvedId"
         ref="textareaRef"
         class="nk-textarea__inner"
         :value="modelValue"
@@ -20,25 +20,30 @@
         :rows="rows"
         :name="name"
         :autocomplete="autocomplete"
+        :aria-invalid="fieldError ? 'true' : undefined"
+        :aria-describedby="fieldError ? `${resolvedId}-error` : undefined"
         @input="onInput"
         @focus="onFocus"
         @blur="onBlur"
       />
       <button
         v-if="clearable && modelValue && !disabled"
+        type="button"
         class="nk-textarea__clear"
+        aria-label="清空"
         @click="onClear"
       >
         <nk-icon name="close" size="xs" />
       </button>
     </div>
-    <p v-if="error" class="nk-textarea__error">{{ error }}</p>
+    <p v-if="error" :id="`${resolvedId}-error`" class="nk-textarea__error" role="alert">{{ error }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, getCurrentInstance } from 'vue'
+import { computed, ref, inject, getCurrentInstance } from 'vue'
 import NkIcon from './Icon.vue'
+import { NK_FORM_ITEM_KEY } from '../utils/form'
 
 defineOptions({ name: 'NkTextarea' })
 
@@ -57,6 +62,7 @@ const props = withDefaults(defineProps<{
   rows?: number
   name?: string
   autocomplete?: string
+  id?: string
 }>(), {
   modelValue: '',
   size: 'md',
@@ -79,6 +85,9 @@ const emit = defineEmits<{
 const isFocused = ref(false)
 const textareaRef = ref<HTMLTextAreaElement>()
 const textareaId = `nk-textarea-${getCurrentInstance() ? getCurrentInstance()!.uid : ++textareaIdCounter}`
+const injectedItem = inject(NK_FORM_ITEM_KEY, null)
+const resolvedId = computed(() => props.id || injectedItem?.id || textareaId)
+const fieldError = computed(() => props.error || injectedItem?.error?.value || '')
 
 function onInput(e: Event) {
   emit('update:modelValue', (e.target as HTMLTextAreaElement).value)

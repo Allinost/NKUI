@@ -2,7 +2,7 @@
   <component
     :is="inline ? 'span' : 'div'"
     class="nk-space"
-    :class="[`nk-space--${direction}`, `nk-space--${align}`, { 'nk-space--wrap': wrap }]"
+    :class="[`nk-space--${resolvedDirection}`, `nk-space--${align}`, { 'nk-space--wrap': wrap }]"
     :style="spaceStyle"
   >
     <slot />
@@ -16,17 +16,22 @@ defineOptions({ name: 'NkSpace' })
 
 const props = withDefaults(defineProps<{
   direction?: 'horizontal' | 'vertical'
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number
+  /** 兼容简写：等价于 direction="vertical" */
+  vertical?: boolean
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | number
   align?: 'start' | 'center' | 'end' | 'baseline' | 'stretch'
   wrap?: boolean
   inline?: boolean
 }>(), {
   direction: 'horizontal',
+  vertical: false,
   size: 'md',
   align: 'start',
   wrap: false,
   inline: false,
 })
+
+const resolvedDirection = computed(() => (props.vertical ? 'vertical' : props.direction))
 
 const sizeMap: Record<string, string> = {
   xs: '4px',
@@ -34,6 +39,8 @@ const sizeMap: Record<string, string> = {
   md: '12px',
   lg: '16px',
   xl: '24px',
+  '2xl': '32px',
+  '3xl': '48px',
 }
 
 const gap = computed(() => {

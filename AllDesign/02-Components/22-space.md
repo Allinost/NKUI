@@ -43,7 +43,8 @@
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | direction | `'horizontal' \| 'vertical'` | `'horizontal'` | 排列方向 |
-| size | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| number` | `'md'` | 间距 |
+| vertical | `boolean` | `false` | 垂直排列，`direction="vertical"` 的简写 |
+| size | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl' \| '3xl' \| number` | `'md'` | 间距 |
 | align | `'start' \| 'center' \| 'end' \| 'baseline' \| 'stretch'` | `'start'` | 对齐 |
 | wrap | `boolean` | `false` | 是否换行 |
 | inline | `boolean` | `false` | 行内元素模式 |

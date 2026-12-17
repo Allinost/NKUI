@@ -1,17 +1,20 @@
 <template>
   <div
     class="nk-select"
-    :class="[`nk-select--${size}`, { 'nk-select--disabled': disabled, 'nk-select--open': isOpen, 'nk-select--error': !!error }]"
+    :class="[`nk-select--${size}`, { 'nk-select--disabled': disabled, 'nk-select--open': isOpen, 'nk-select--error': !!fieldError }]"
     ref="rootRef"
   >
     <label v-if="label" class="nk-select__label">{{ label }}</label>
     <div
       ref="triggerRef"
+      :id="injectedItem?.id"
       class="nk-select__trigger"
       role="combobox"
       aria-haspopup="listbox"
       :aria-expanded="isOpen"
       :aria-controls="listboxId"
+      :aria-invalid="fieldError ? 'true' : undefined"
+      :aria-describedby="fieldError && injectedItem ? `${injectedItem.id}-error` : undefined"
       :tabindex="disabled ? -1 : filterable ? undefined : 0"
       @click="toggle"
       @keydown="onTriggerKeydown"
@@ -22,7 +25,8 @@
         :placeholder="displayText || placeholder"
         v-model="searchText"
         @input="onSearch"
-        @click.stop
+        @click.stop="onSearchClick"
+        @focus="onSearchFocus"
         :disabled="disabled"
       />
       <span v-else class="nk-select__value" :class="{ 'nk-select__placeholder': !displayText }">
@@ -53,25 +57,30 @@
           role="listbox"
           :aria-multiselectable="multiple || undefined"
         >
-          <div
-            v-for="(opt, index) in filteredOptions"
-            :key="opt.value"
-            class="nk-select__option"
-            :class="{
-              'nk-select__option--selected': isSelected(opt.value),
-              'nk-select__option--disabled': opt.disabled,
-              'nk-select__option--active': index === activeIndex,
-            }"
-            role="option"
-            :aria-selected="isSelected(opt.value)"
-            :aria-disabled="opt.disabled || undefined"
-            @click="select(opt)"
-            @mouseenter="activeIndex = index"
-          >
-            <span>{{ opt.label }}</span>
-            <nk-icon v-if="isSelected(opt.value)" name="check" size="sm" color="#2196F3" />
-          </div>
-          <div v-if="filteredOptions.length === 0" class="nk-select__empty">无匹配数据</div>
+          <template v-if="loading">
+            <div class="nk-select__empty nk-select__empty--loading">加载中...</div>
+          </template>
+          <template v-else>
+            <div
+              v-for="(opt, index) in filteredOptions"
+              :key="opt.value"
+              class="nk-select__option"
+              :class="{
+                'nk-select__option--selected': isSelected(opt.value),
+                'nk-select__option--disabled': opt.disabled,
+                'nk-select__option--active': index === activeIndex,
+              }"
+              role="option"
+              :aria-selected="isSelected(opt.value)"
+              :aria-disabled="opt.disabled || undefined"
+              @click="select(opt)"
+              @mouseenter="activeIndex = index"
+            >
+              <span>{{ opt.label }}</span>
+              <nk-icon v-if="isSelected(opt.value)" name="check" size="sm" />
+            </div>
+            <div v-if="filteredOptions.length === 0" class="nk-select__empty">无匹配数据</div>
+          </template>
         </div>
       </Transition>
     </Teleport>
@@ -79,8 +88,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount, getCurrentInstance } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount, getCurrentInstance, inject } from 'vue'
 import NkIcon from './Icon.vue'
+import { NK_FORM_ITEM_KEY } from '../utils/form'
 
 export interface SelectOption {
   label: string
@@ -127,6 +137,8 @@ const rootRef = ref<HTMLElement>()
 const triggerRef = ref<HTMLElement>()
 const dropdownRef = ref<HTMLElement>()
 const activeIndex = ref(-1)
+const injectedItem = inject(NK_FORM_ITEM_KEY, null)
+const fieldError = computed(() => props.error || injectedItem?.error?.value || '')
 
 let uid = 0
 const instance = getCurrentInstance()
@@ -316,6 +328,14 @@ function clear() {
 
 function onSearch() {
   activeIndex.value = filteredOptions.value.length ? 0 : -1
+}
+
+function onSearchClick() {
+  if (!isOpen.value) open()
+}
+
+function onSearchFocus() {
+  if (!props.disabled && !isOpen.value) open()
 }
 
 function scrollActiveIntoView() {

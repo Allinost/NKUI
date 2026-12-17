@@ -41,7 +41,7 @@
           <input
             type="checkbox"
             class="nk-login__checkbox"
-            :checked="rememberMe"
+            :checked="remembered"
             @change="onRememberChange"
           />
           <span class="nk-login__remember-text">{{ rememberMeLabel }}</span>
@@ -52,13 +52,13 @@
       </div>
       <div class="nk-login__actions">
         <Button
+          native-type="submit"
           :type="submitType"
           variant="solid"
           :size="btnSize"
           block
           :loading="loading"
           :disabled="disabled"
-          @click="onSubmit"
         >
           {{ submitText }}
         </Button>
@@ -71,7 +71,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, watch } from 'vue'
 import Input from './Input.vue'
 import Button from './Button.vue'
 
@@ -125,6 +125,15 @@ const emit = defineEmits<{
 
 const formData = reactive({ ...props.modelValue })
 const errors = reactive({ username: '', password: '' })
+const remembered = ref(props.rememberMe)
+
+watch(() => props.modelValue, (value) => {
+  if (value) Object.assign(formData, value)
+}, { deep: true })
+
+watch(() => props.rememberMe, (value) => {
+  remembered.value = value
+})
 
 const inputSize = computed(() => {
   const map = { sm: 'sm' as const, md: 'md' as const, lg: 'lg' as const }
@@ -153,17 +162,19 @@ function validate(): boolean {
 
 function onFieldChange(field: 'username' | 'password', value: string) {
   formData[field] = value
+  if (errors[field]) errors[field] = ''
   emit('update:modelValue', { ...formData })
 }
 
 function onRememberChange(e: Event) {
   const checked = (e.target as HTMLInputElement).checked
+  remembered.value = checked
   emit('update:rememberMe', checked)
 }
 
 function onSubmit() {
   if (!validate()) return
-  emit('submit', { ...formData, rememberMe: props.rememberMe })
+  emit('submit', { ...formData, rememberMe: remembered.value })
 }
 </script>
 

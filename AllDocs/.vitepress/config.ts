@@ -63,6 +63,8 @@ export default defineConfig({
             { text: 'Checkbox 复选框', link: '/components/checkbox' },
             { text: 'Radio 单选框', link: '/components/radio' },
             { text: 'Select 选择器', link: '/components/select' },
+            { text: 'Form 表单', link: '/components/form' },
+            { text: 'FormItem 表单项', link: '/components/form-item' },
           ],
         },
         {
@@ -76,6 +78,7 @@ export default defineConfig({
             { text: 'Progress 进度条', link: '/components/progress' },
             { text: 'Skeleton 骨架屏', link: '/components/skeleton' },
             { text: 'Empty 空状态', link: '/components/empty' },
+            { text: 'Table 表格', link: '/components/table' },
           ],
         },
         {
@@ -84,6 +87,13 @@ export default defineConfig({
             { text: 'Tabs 标签页', link: '/components/tabs' },
             { text: 'Breadcrumb 面包屑', link: '/components/breadcrumb' },
             { text: 'Pagination 分页', link: '/components/pagination' },
+          ],
+        },
+        {
+          text: '页面模板',
+          items: [
+            { text: 'PageHeader 页头', link: '/components/page-header' },
+            { text: 'Toolbar 工具栏', link: '/components/toolbar' },
           ],
         },
         {

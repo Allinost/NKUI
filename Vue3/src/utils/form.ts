@@ -1,4 +1,4 @@
-﻿import type { InjectionKey } from 'vue'
+﻿import type { ComputedRef, InjectionKey } from 'vue'
 
 export type FormValidatorResult = string | true | false | null | undefined
 
@@ -23,6 +23,13 @@ export interface NkFormContext {
 }
 
 export const NK_FORM_KEY: InjectionKey<NkFormContext> = Symbol('nk-form')
+
+export interface NkFormItemContext {
+  id: string
+  error: ComputedRef<string>
+}
+
+export const NK_FORM_ITEM_KEY: InjectionKey<NkFormItemContext> = Symbol('nk-form-item')
 
 export function getByPath(obj: Record<string, any>, path: string): any {
   return path.split('.').reduce((o, key) => (o == null ? undefined : o[key]), obj as any)

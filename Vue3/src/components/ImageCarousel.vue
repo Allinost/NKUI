@@ -19,19 +19,22 @@
       />
     </div>
 
-    <button class="nk-image-carousel__nav nk-image-carousel__nav--prev" @click="prev">
+    <button type="button" class="nk-image-carousel__nav nk-image-carousel__nav--prev" aria-label="上一张" @click="prev">
       <svg viewBox="0 0 16 16" width="20" height="20"><path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z" fill="currentColor"/></svg>
     </button>
-    <button class="nk-image-carousel__nav nk-image-carousel__nav--next" @click="next">
+    <button type="button" class="nk-image-carousel__nav nk-image-carousel__nav--next" aria-label="下一张" @click="next">
       <svg viewBox="0 0 16 16" width="20" height="20"><path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z" fill="currentColor"/></svg>
     </button>
 
     <div class="nk-image-carousel__dots">
-      <span
+      <button
         v-for="(_, idx) in resolvedImages"
         :key="idx"
+        type="button"
         class="nk-image-carousel__dot"
         :class="{ 'nk-image-carousel__dot--active': idx === current }"
+        :aria-label="`第 ${idx + 1} 张`"
+        :aria-current="idx === current ? 'true' : undefined"
         @click="goTo(idx)"
       />
     </div>
@@ -42,16 +45,16 @@
 
     <Teleport to="body">
       <div v-if="previewVisible" class="nk-image-carousel__preview-mask" @click.self="closePreview">
-        <button class="nk-image-carousel__preview-close" @click="closePreview">
+        <button type="button" class="nk-image-carousel__preview-close" aria-label="关闭预览" @click="closePreview">
           <svg viewBox="0 0 16 16" width="20" height="20"><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z" fill="currentColor"/></svg>
         </button>
-        <button class="nk-image-carousel__preview-nav nk-image-carousel__preview-nav--prev" @click="prevPreview">
+        <button type="button" class="nk-image-carousel__preview-nav nk-image-carousel__preview-nav--prev" aria-label="上一张" @click="prevPreview">
           <svg viewBox="0 0 16 16" width="24" height="24"><path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z" fill="currentColor"/></svg>
         </button>
-        <button class="nk-image-carousel__preview-nav nk-image-carousel__preview-nav--next" @click="nextPreview">
+        <button type="button" class="nk-image-carousel__preview-nav nk-image-carousel__preview-nav--next" aria-label="下一张" @click="nextPreview">
           <svg viewBox="0 0 16 16" width="24" height="24"><path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z" fill="currentColor"/></svg>
         </button>
-        <img :src="getImageUrl(resolvedImages[previewCurrent])" class="nk-image-carousel__preview-img" />
+        <img :src="getImageUrl(resolvedImages[previewCurrent])" :alt="getImageAlt(resolvedImages[previewCurrent])" class="nk-image-carousel__preview-img" />
         <div class="nk-image-carousel__preview-counter">{{ previewCurrent + 1 }} / {{ resolvedImages.length }}</div>
       </div>
     </Teleport>
@@ -138,7 +141,10 @@ watch(() => props.autoPlay, (val) => {
 })
 
 onMounted(() => { autoPlayStart() })
-onUnmounted(() => { autoPlayStop() })
+onUnmounted(() => {
+  autoPlayStop()
+  document.removeEventListener('keydown', onPreviewKeydown)
+})
 
 const previewVisible = ref(false)
 const previewCurrent = ref(0)
@@ -151,7 +157,17 @@ function openPreview(idx: number) {
 
 function closePreview() {
   previewVisible.value = false
+  autoPlayStart()
 }
+
+function onPreviewKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') closePreview()
+}
+
+watch(previewVisible, (value) => {
+  if (value) document.addEventListener('keydown', onPreviewKeydown)
+  else document.removeEventListener('keydown', onPreviewKeydown)
+})
 
 function nextPreview() {
   previewCurrent.value = (previewCurrent.value + 1) % resolvedImages.value.length
@@ -227,6 +243,8 @@ defineExpose({ goTo, next, prev, current })
   &__dot {
     width: 8px;
     height: 8px;
+    padding: 0;
+    border: none;
     border-radius: $nk-radius-full;
     background: rgba(255, 255, 255, 0.45);
     cursor: pointer;
