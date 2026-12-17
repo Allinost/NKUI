@@ -87,8 +87,8 @@ $sizes: (
     position: fixed;
     inset: 0;
     background: color-mix(in srgb, $nk-color-neutral-0 82%, transparent);
-    backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur($nk-blur-sm);
+    -webkit-backdrop-filter: blur($nk-blur-sm);
     display: flex;
     align-items: center;
     justify-content: center;

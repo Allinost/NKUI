@@ -103,6 +103,7 @@ export default defineConfig({
             { text: 'Steps 步骤条', link: '/components/steps' },
             { text: 'Timeline 时间线', link: '/components/timeline' },
             { text: 'CommandPalette 命令面板', link: '/components/command-palette' },
+            { text: 'ThemeCustomizer 主题定制', link: '/components/theme-customizer' },
           ],
         },
         {

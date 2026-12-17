@@ -217,7 +217,7 @@ $sizes: (
     bottom: -1px;
     height: 2px;
     border-radius: 2px;
-    background: linear-gradient(90deg, $nk-color-primary-500, $nk-color-accent);
+    background: $nk-fill-primary;
     pointer-events: none;
     transition: left $nk-duration-normal ease, width $nk-duration-normal ease;
   }
@@ -249,7 +249,7 @@ $sizes: (
       background: $nk-color-neutral-50;
 
       &--active {
-        background: $nk-color-primary-500;
+        background: $nk-fill-primary;
         color: $nk-color-on-primary;
       }
     }

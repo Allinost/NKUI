@@ -170,7 +170,7 @@ $sizes: (
     }
 
     &--active {
-      background: linear-gradient(180deg, $nk-color-primary-500, $nk-color-primary-600);
+      background: $nk-fill-primary;
       color: $nk-color-on-primary;
       border-color: $nk-color-primary-600;
       box-shadow: 0 2px 8px color-mix(in srgb, $nk-color-primary-500 25%, transparent);

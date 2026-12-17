@@ -5,9 +5,9 @@
 ```
 Vue3/
 ├── src/
-│   ├── components/     # 58 个导出组件（另有内部 Toast.vue）+ index.ts
+│   ├── components/     # 59 个导出组件（另有内部 Toast.vue）+ index.ts
 │   │   ├── 基础组件：Button / Icon / Tag / Badge / Loading / Divider / Space
-│   │   ├── 高级组件：StatisticCard / Steps / Timeline / CommandPalette
+│   │   ├── 高级组件：StatisticCard / Steps / Timeline / CommandPalette / ThemeCustomizer
 │   │   ├── 表单组件：Input / Textarea / Switch / Checkbox / Radio / Select
 │   │   │              / Form / FormItem
 │   │   ├── 展示组件：Avatar / Card / Empty / Skeleton / Progress / Table
@@ -110,7 +110,7 @@ import { NkButton } from '@/components'
 
 ## 当前状态
 
-- 组件数量：58 个导出组件（另有内部 Toast 组件）
+- 组件数量：59 个导出组件（另有内部 Toast 组件）
 - 响应式：`Row/Col` 支持 xs / sm / md / lg / xl / xxl 断点；`Table`、`FormItem`、`PageHeader`、`Toolbar` 在 ≤640px 下自动切换移动端布局
 - 主题：支持浅色 / 深色（`data-theme` / `.dark`），使用 CSS 变量实现运行时切换
 - 构建状态：✅ 通过（`npm run build`）

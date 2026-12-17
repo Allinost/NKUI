@@ -217,8 +217,8 @@ function onMaskClick() {
   position: fixed;
   inset: 0;
   background: color-mix(in srgb, #0f172a 55%, transparent);
-  backdrop-filter: blur(8px) saturate(120%);
-  -webkit-backdrop-filter: blur(8px) saturate(120%);
+  backdrop-filter: blur($nk-blur-md) saturate(120%);
+  -webkit-backdrop-filter: blur($nk-blur-md) saturate(120%);
   display: flex;
   align-items: center;
   justify-content: center;

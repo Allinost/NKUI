@@ -3,7 +3,7 @@
     <header class="app-topbar">
       <div class="app-topbar__inner">
         <button type="button" class="app-topbar__brand" @click="scrollToTop">
-          <span class="app-brand-mark">NK</span>
+          <img class="app-brand-mark" :src="nkuiHero" alt="NKUI" />
           <span class="app-brand-text">NKUI <span>Vue3</span></span>
         </button>
         <button type="button" class="app-search-trigger" @click="commandOpen = true">
@@ -13,7 +13,16 @@
         </button>
         <div class="app-topbar__actions">
           <span class="app-version">v1.0.0-alpha</span>
-          <button type="button" class="theme-toggle" aria-label="切换主题" @click="toggleTheme">
+          <button
+            type="button"
+            class="theme-toggle"
+            aria-label="主题定制"
+            title="主题定制"
+            @click="themePanelOpen = true"
+          >
+            <Icon name="settings" size="md" />
+          </button>
+          <button type="button" class="theme-toggle" aria-label="切换主题" title="切换主题" @click="toggleTheme">
             <Icon :name="theme === 'dark' ? 'sun' : 'moon'" size="md" />
           </button>
         </div>
@@ -27,19 +36,22 @@
           <span class="app-hero__eyebrow"><span class="app-hero__dot" /> Vue 3 Component System</span>
           <h1>构建统一、精致的企业级界面</h1>
           <p>
-            NKUI 提供 58 个开箱即用的 Vue3 组件，内置双主题、响应式布局、完整表单校验与无障碍交互，
+            NKUI 提供 59 个开箱即用的 Vue3 组件，内置双主题与运行时主题定制、响应式布局、完整表单校验与无障碍交互，
             从基础控件到数据看板与页面模板一应俱全。
           </p>
           <div class="app-hero__actions">
             <Button size="lg" @click="commandOpen = true">打开命令面板</Button>
-            <Button size="lg" variant="outline" @click="scrollToFirstSection">浏览全部组件</Button>
+            <Button size="lg" variant="outline" @click="themePanelOpen = true">主题定制</Button>
           </div>
           <div class="app-hero__stats">
-            <div class="app-hero__stat"><strong>58</strong><span>导出组件</span></div>
-            <div class="app-hero__stat"><strong>2</strong><span>浅色 / 深色主题</span></div>
+            <div class="app-hero__stat"><strong>59</strong><span>导出组件</span></div>
+            <div class="app-hero__stat"><strong>2</strong><span>外观模式 + 任意主题色</span></div>
             <div class="app-hero__stat"><strong>6</strong><span>响应式断点</span></div>
             <div class="app-hero__stat"><strong>⌘K</strong><span>全局命令检索</span></div>
           </div>
+        </div>
+        <div class="app-hero__visual" aria-hidden="true">
+          <img :src="nkuiHero" alt="" />
         </div>
       </header>
 
@@ -762,6 +774,7 @@
     </div>
 
     <CommandPalette v-model="commandOpen" :items="commandItems" @select="onCommandSelect" />
+    <ThemeCustomizer v-model="themePanelOpen" />
   </div>
 </template>
 
@@ -827,10 +840,12 @@ import {
   NkSteps as Steps,
   NkTimeline as Timeline,
   NkCommandPalette as CommandPalette,
+  NkThemeCustomizer as ThemeCustomizer,
   NKMessage,
 } from './components'
 
 import { addIcon } from './utils/icon-registry'
+import nkuiHero from '../../AllDocs/public/nkui-hero.svg'
 
 const { theme, toggleTheme } = useTheme()
 
@@ -1106,7 +1121,7 @@ type CommandEntry = {
   group?: string
   icon?: string
   keywords?: string[]
-  action?: 'theme' | 'dialog' | 'top' | 'fixed-tab'
+  action?: 'theme' | 'theme-customizer' | 'dialog' | 'top' | 'fixed-tab'
   target?: string
 }
 
@@ -1116,6 +1131,7 @@ type NavGroup = {
 }
 
 const commandOpen = ref(false)
+const themePanelOpen = ref(false)
 const navGroups = ref<NavGroup[]>([])
 const activeSection = ref('')
 let prefersReducedMotion = false
@@ -1165,6 +1181,15 @@ const commandItems = computed<CommandEntry[]>(() => {
       icon: theme.value === 'dark' ? 'sun' : 'moon',
       keywords: ['theme', 'dark', 'light', '主题', '深色', '浅色'],
       action: 'theme',
+    },
+    {
+      id: 'action-theme-customizer',
+      label: '主题定制',
+      description: '调整主题色、渐变、圆角、模糊与阴影',
+      group: '快捷操作',
+      icon: 'settings',
+      keywords: ['theme', 'custom', 'color', 'gradient', '主题', '配色', '定制', '圆角', '阴影'],
+      action: 'theme-customizer',
     },
     {
       id: 'action-dialog',
@@ -1256,6 +1281,10 @@ function onCommandSelect(item: any) {
     toggleTheme()
     return
   }
+  if (item.action === 'theme-customizer') {
+    themePanelOpen.value = true
+    return
+  }
   if (item.action === 'dialog') {
     dlgOpen.value = true
     return
@@ -1300,8 +1329,8 @@ onBeforeUnmount(() => {
   z-index: $nk-z-sticky;
   border-bottom: 1px solid color-mix(in srgb, $nk-color-neutral-200 80%, transparent);
   background: color-mix(in srgb, $nk-color-neutral-0 82%, transparent);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur($nk-blur-lg) saturate(140%);
+  -webkit-backdrop-filter: blur($nk-blur-lg) saturate(140%);
 
   &__inner {
     display: flex;
@@ -1336,18 +1365,13 @@ onBeforeUnmount(() => {
 }
 
 .app-brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, $nk-color-primary-500, $nk-color-accent);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  box-shadow: 0 4px 12px color-mix(in srgb, $nk-color-primary-500 28%, transparent);
+  display: block;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px color-mix(in srgb, $nk-color-accent 32%, transparent);
 }
 
 .app-brand-text {
@@ -1487,10 +1511,36 @@ onBeforeUnmount(() => {
 
   &__content {
     position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     gap: 14px;
     max-width: 760px;
+  }
+
+  &__visual {
+    position: absolute;
+    top: 50%;
+    right: clamp(24px, 5vw, 72px);
+    width: clamp(150px, 16vw, 200px);
+    transform: translateY(-50%) rotate(3deg);
+    pointer-events: none;
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 28px;
+      box-shadow:
+        0 26px 60px color-mix(in srgb, $nk-color-accent 26%, transparent),
+        0 8px 24px color-mix(in srgb, #0f172a 12%, transparent);
+    }
+  }
+
+  @media (max-width: 1100px) {
+    &__visual {
+      display: none;
+    }
   }
 
   &__eyebrow {
@@ -1597,8 +1647,8 @@ onBeforeUnmount(() => {
   border: 1px solid color-mix(in srgb, $nk-color-neutral-200 85%, transparent);
   border-radius: 16px;
   background: color-mix(in srgb, $nk-color-neutral-0 88%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur($nk-blur-lg);
+  -webkit-backdrop-filter: blur($nk-blur-lg);
 
   &__head {
     display: flex;

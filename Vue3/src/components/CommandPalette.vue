@@ -379,8 +379,8 @@ defineExpose({
   justify-content: center;
   padding: 11vh 16px 16px;
   background: color-mix(in srgb, #0f172a 48%, transparent);
-  backdrop-filter: blur(8px) saturate(120%);
-  -webkit-backdrop-filter: blur(8px) saturate(120%);
+  backdrop-filter: blur($nk-blur-md) saturate(120%);
+  -webkit-backdrop-filter: blur($nk-blur-md) saturate(120%);
 }
 
 .nk-command {

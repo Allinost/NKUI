@@ -235,7 +235,7 @@ function go(item: StepItem, index: number) {
 
   &__item--finish &__indicator {
     border-color: $nk-color-primary-500;
-    background: $nk-color-primary-500;
+    background: $nk-fill-primary;
     color: $nk-color-on-primary;
   }
 

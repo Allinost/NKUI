@@ -176,6 +176,14 @@ $types: (
     }
   }
 
+  &--primary.nk-btn--solid {
+    background: $nk-fill-primary;
+  }
+
+  &--accent.nk-btn--solid {
+    background: $nk-fill-accent;
+  }
+
   &__spinner {
     width: 1em;
     height: 1em;

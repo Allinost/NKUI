@@ -70,6 +70,7 @@ import NkStatisticCard from '../../../Vue3/src/components/StatisticCard.vue'
 import NkSteps from '../../../Vue3/src/components/Steps.vue'
 import NkTimeline from '../../../Vue3/src/components/Timeline.vue'
 import NkCommandPalette from '../../../Vue3/src/components/CommandPalette.vue'
+import NkThemeCustomizer from '../../../Vue3/src/components/ThemeCustomizer.vue'
 import { addIcon } from '../../../Vue3/src/utils/icon-registry'
 import { NKMessage, showToast } from '../../../Vue3/src/utils/message'
 import '../../../Vue3/src/styles/_theme.css'
@@ -133,6 +134,7 @@ export default {
       [NkPageHeader, 'PageHeader'], [NkToolbar, 'Toolbar'],
       [NkStatisticCard, 'StatisticCard'], [NkSteps, 'Steps'],
       [NkTimeline, 'Timeline'], [NkCommandPalette, 'CommandPalette'],
+      [NkThemeCustomizer, 'ThemeCustomizer'],
     ]
     componentMap.forEach(([comp, name]) => app.component(name, comp))
     app.component('Demo', DemoBlock)

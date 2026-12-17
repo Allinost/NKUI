@@ -187,8 +187,8 @@ function onClose() {
   position: fixed;
   inset: 0;
   background: color-mix(in srgb, #0f172a 52%, transparent);
-  backdrop-filter: blur(6px) saturate(120%);
-  -webkit-backdrop-filter: blur(6px) saturate(120%);
+  backdrop-filter: blur($nk-blur-md) saturate(120%);
+  -webkit-backdrop-filter: blur($nk-blur-md) saturate(120%);
   z-index: $nk-z-modal;
 }
 

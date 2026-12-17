@@ -1,6 +1,19 @@
 /* NKUI Design Tokens — CSS Custom Properties */
 /* Light mode (default) */
 :root {
+  /* Runtime-adjustable geometry / effects / fill tokens */
+  --nk-radius-none: 0px;
+  --nk-radius-sm: 4px;
+  --nk-radius-md: 8px;
+  --nk-radius-lg: 12px;
+  --nk-radius-xl: 16px;
+  --nk-radius-full: 9999px;
+  --nk-blur-sm: 4px;
+  --nk-blur-md: 8px;
+  --nk-blur-lg: 16px;
+  --nk-fill-primary: var(--nk-color-primary-500);
+  --nk-fill-accent: var(--nk-color-accent);
+
   --nk-color-primary-50:   #E3F2FD;
   --nk-color-primary-100:  #BBDEFB;
   --nk-color-primary-200:  #90CAF9;

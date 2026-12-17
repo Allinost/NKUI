@@ -75,19 +75,28 @@ $nk-spacing-xl:  24px;
 $nk-spacing-2xl: 32px;
 $nk-spacing-3xl: 48px;
 
-// Radius (unchanged)
-$nk-radius-none: 0;
-$nk-radius-sm:   4px;
-$nk-radius-md:   8px;
-$nk-radius-lg:   12px;
-$nk-radius-xl:   16px;
-$nk-radius-full: 9999px;
+// Radius (delegated to CSS vars for runtime theme customization)
+$nk-radius-none: var(--nk-radius-none);
+$nk-radius-sm:   var(--nk-radius-sm);
+$nk-radius-md:   var(--nk-radius-md);
+$nk-radius-lg:   var(--nk-radius-lg);
+$nk-radius-xl:   var(--nk-radius-xl);
+$nk-radius-full: var(--nk-radius-full);
 
 // Shadow (delegated to CSS vars)
 $nk-shadow-sm: var(--nk-shadow-sm);
 $nk-shadow-md: var(--nk-shadow-md);
 $nk-shadow-lg: var(--nk-shadow-lg);
 $nk-shadow-xl: var(--nk-shadow-xl);
+
+// Blur (delegated to CSS vars for runtime glassmorphism customization)
+$nk-blur-sm: var(--nk-blur-sm);
+$nk-blur-md: var(--nk-blur-md);
+$nk-blur-lg: var(--nk-blur-lg);
+
+// Theme-aware fill tokens (solid color or configured gradient)
+$nk-fill-primary: var(--nk-fill-primary);
+$nk-fill-accent: var(--nk-fill-accent);
 
 // Z-index (unchanged)
 $nk-z-dropdown: 1000;

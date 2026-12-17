@@ -80,7 +80,7 @@ onUnmounted(() => { if (timer) clearTimeout(timer) })
   pointer-events: none;
   max-width: 80vw;
   box-shadow: 0 10px 30px color-mix(in srgb, #0f172a 22%, transparent);
-  backdrop-filter: blur(6px);
+  backdrop-filter: blur($nk-blur-md);
 
   &--top { top: $nk-spacing-2xl; }
   &--center { top: 50%; transform: translate(-50%, -50%); }
