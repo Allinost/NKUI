@@ -1,6 +1,7 @@
 /* NKUI Design Tokens — CSS Custom Properties */
 /* Light mode (default) */
 :root {
+  color-scheme: light;
   /* Runtime-adjustable geometry / effects / fill tokens */
   --nk-radius-none: 0px;
   --nk-radius-sm: 4px;
@@ -13,6 +14,13 @@
   --nk-blur-lg: 16px;
   --nk-fill-primary: var(--nk-color-primary-500);
   --nk-fill-accent: var(--nk-color-accent);
+
+  /* Scrollbar & native controls */
+  --nk-scrollbar-track: transparent;
+  --nk-scrollbar-thumb: rgba(100, 116, 139, 0.32);
+  --nk-scrollbar-thumb-hover: rgba(100, 116, 139, 0.58);
+  --nk-glass-bg: rgba(255, 255, 255, 0.78);
+  --nk-glass-border: rgba(148, 163, 184, 0.28);
 
   --nk-color-primary-50:   #E3F2FD;
   --nk-color-primary-100:  #BBDEFB;
@@ -81,6 +89,13 @@
 /* Dark mode — NKUI attribute + VitePress class */
 .dark,
 [data-theme="dark"] {
+  color-scheme: dark;
+
+  --nk-scrollbar-thumb: rgba(148, 163, 184, 0.34);
+  --nk-scrollbar-thumb-hover: rgba(186, 200, 220, 0.62);
+  --nk-glass-bg: rgba(18, 18, 18, 0.78);
+  --nk-glass-border: rgba(148, 163, 184, 0.22);
+
   --nk-color-primary-50:   #1A237E;
   --nk-color-primary-100:  #283593;
   --nk-color-primary-200:  #303F9F;

@@ -57,6 +57,10 @@ import NkSteps from './Steps.vue'
 import NkTimeline from './Timeline.vue'
 import NkCommandPalette from './CommandPalette.vue'
 import NkThemeCustomizer from './ThemeCustomizer.vue'
+import NkSidebar from './Sidebar.vue'
+import NkNavbar from './Navbar.vue'
+import NkModal from './Modal.vue'
+import NkToast from './Toast.vue'
 import { addIcon } from '../utils/icon-registry'
 import { NKMessage, showToast } from '../utils/message'
 export type { NkTableColumn } from '../utils/table'
@@ -117,6 +121,7 @@ const components = [
   NkTodoTask, NkTodoTaskList,
   NkTable, NkForm, NkFormItem, NkPageHeader, NkToolbar,
   NkStatisticCard, NkSteps, NkTimeline, NkCommandPalette, NkThemeCustomizer,
+  NkSidebar, NkNavbar, NkModal, NkToast,
 ]
 
 type AppLike = {
@@ -145,5 +150,6 @@ export {
   NkTodoTask, NkTodoTaskList,
   NkTable, NkForm, NkFormItem, NkPageHeader, NkToolbar,
   NkStatisticCard, NkSteps, NkTimeline, NkCommandPalette, NkThemeCustomizer,
+  NkSidebar, NkNavbar, NkModal, NkToast,
   addIcon, NKMessage, showToast,
 }

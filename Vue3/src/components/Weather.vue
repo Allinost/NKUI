@@ -6,7 +6,11 @@
       { 'nk-weather--loading': loading },
       `nk-weather--${weatherCondition}`,
     ]"
+    role="img"
+    :aria-label="loading ? '天气加载中' : `${city || ''} ${weather || weatherLabel || ''} ${temperature ?? ''}度`"
   >
+    <span class="nk-weather__orb nk-weather__orb--one" aria-hidden="true" />
+    <span class="nk-weather__orb nk-weather__orb--two" aria-hidden="true" />
     <div v-if="loading" class="nk-weather__loading">
       <div class="nk-weather__skeleton nk-weather__skeleton--icon" />
       <div class="nk-weather__skeleton nk-weather__skeleton--temp" />
@@ -78,8 +82,8 @@ const props = withDefaults(defineProps<{
 })
 
 const timeText = computed(() => {
-  const h = new Date().getHours()
-  return `${h.toString().padStart(2, '0')}:00`
+  const now = new Date()
+  return `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`
 })
 
 const weatherCondition = computed(() => {
@@ -120,37 +124,94 @@ const builtinIcon = computed(() => {
 
 <style lang="scss" scoped>
 .nk-weather {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: $nk-spacing-md;
   padding: $nk-spacing-lg;
   border-radius: $nk-radius-xl;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   color: #fff;
-  position: relative;
   overflow: hidden;
-  transition: opacity $nk-duration-normal $nk-easing-ease;
+  isolation: isolate;
+  box-shadow: $nk-shadow-md;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, opacity $nk-duration-normal $nk-easing-ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: $nk-shadow-lg;
+  }
 
   &::before {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.1) 100%);
+    z-index: -1;
+    background:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, transparent 42%),
+      linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.1) 100%);
     pointer-events: none;
   }
 
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+    background-size: 12px 12px;
+    opacity: 0.22;
+    pointer-events: none;
+  }
+
+  &__orb {
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+    filter: blur(6px);
+    pointer-events: none;
+
+    &--one {
+      width: 140px;
+      height: 140px;
+      top: -64px;
+      right: -34px;
+    }
+
+    &--two {
+      width: 84px;
+      height: 84px;
+      bottom: -38px;
+      left: -22px;
+      opacity: 0.55;
+    }
+  }
+
   &--default { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
-  &--sunny { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
-  &--cloudy { background: linear-gradient(135deg, #89b4cf 0%, #b8c6d4 100%); }
-  &--overcast { background: linear-gradient(135deg, #757f9a 0%, #d7dde8 100%); }
-  &--rainy { background: linear-gradient(135deg, #4b6cb7 0%, #6094c4 100%); }
-  &--snowy { background: linear-gradient(135deg, #e6e9f0 0%, #a8c0d4 100%); color: #333; }
-  &--foggy { background: linear-gradient(135deg, #b8c6d4 0%, #c9d6df 100%); color: #333; }
-  &--windy { background: linear-gradient(135deg, #6c89a1 0%, #97b1c6 100%); }
-  &--hazy { background: linear-gradient(135deg, #c9a96e 0%, #d4bf8a 100%); }
+  &--sunny { background: linear-gradient(135deg, #3f9bf5 0%, #37c8e8 55%, #7ee8fa 100%); }
+  &--cloudy { background: linear-gradient(135deg, #7e9fbd 0%, #a9bccd 60%, #c9d6e2 100%); }
+  &--overcast { background: linear-gradient(135deg, #66748f 0%, #9aa8bb 60%, #c2ccd9 100%); }
+  &--rainy { background: linear-gradient(135deg, #3f5f9e 0%, #4f7fae 55%, #6e9bc4 100%); }
+  &--snowy { background: linear-gradient(135deg, #e8edf5 0%, #bfd2e2 60%, #a5bed3 100%); color: #2b3a4a; }
+  &--foggy { background: linear-gradient(135deg, #aebdcc 0%, #c4d2dd 60%, #d7e0e8 100%); color: #2f3d4b; }
+  &--windy { background: linear-gradient(135deg, #5f7f97 0%, #86a5ba 60%, #a3bfd1 100%); }
+  &--hazy { background: linear-gradient(135deg, #c39d5c 0%, #d2b77f 60%, #e0caa0 100%); }
+
+  &--snowy &__orb,
+  &--foggy &__orb {
+    background: rgba(255, 255, 255, 0.42);
+  }
 
   &--loading {
     background: $nk-color-neutral-200 !important;
     color: inherit;
+    box-shadow: none;
+  }
+
+  &--loading::after,
+  &--loading &__orb {
+    display: none;
   }
 
   &__header {
@@ -183,17 +244,31 @@ const builtinIcon = computed(() => {
 
   &__icon-wrap {
     flex-shrink: 0;
-    width: 56px;
-    height: 56px;
+    width: 60px;
+    height: 60px;
     display: flex;
     align-items: center;
     justify-content: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    backdrop-filter: blur($nk-blur-sm);
+    -webkit-backdrop-filter: blur($nk-blur-sm);
+    padding: 8px;
+  }
+
+  &--snowy &__icon-wrap,
+  &--foggy &__icon-wrap {
+    background: rgba(255, 255, 255, 0.4);
+    border-color: rgba(255, 255, 255, 0.55);
   }
 
   &__icon-img {
     width: 100%;
     height: 100%;
     object-fit: contain;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.12));
   }
 
   &__icon-svg {
@@ -204,6 +279,8 @@ const builtinIcon = computed(() => {
       width: 100%;
       height: 100%;
       display: block;
+      animation: nk-weather-float 4.2s ease-in-out infinite alternate;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.14));
     }
   }
 
@@ -214,22 +291,25 @@ const builtinIcon = computed(() => {
   }
 
   &__temp {
-    font-size: 36px;
+    font-size: 38px;
     font-weight: $nk-font-weight-bold;
     line-height: 1;
-    letter-spacing: -1px;
+    letter-spacing: -1.5px;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
   }
 
   &__unit {
     font-size: $nk-font-size-lg;
     font-weight: $nk-font-weight-regular;
-    opacity: 0.8;
+    opacity: 0.82;
     vertical-align: super;
   }
 
   &__desc {
     font-size: $nk-font-size-base;
-    opacity: 0.9;
+    font-weight: $nk-font-weight-medium;
+    opacity: 0.94;
     margin-top: $nk-spacing-xs;
   }
 
@@ -249,7 +329,7 @@ const builtinIcon = computed(() => {
   &__meta {
     display: flex;
     flex-wrap: wrap;
-    gap: $nk-spacing-md;
+    gap: 6px;
     padding-top: $nk-spacing-md;
     border-top: 1px solid rgba(255, 255, 255, 0.2);
   }
@@ -260,13 +340,27 @@ const builtinIcon = computed(() => {
   }
 
   &__meta-item {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: $nk-spacing-xs;
-    font-size: $nk-font-size-sm;
-    opacity: 0.85;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: $nk-radius-full;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    font-size: $nk-font-size-xs;
+    font-weight: $nk-font-weight-medium;
+    white-space: nowrap;
 
-    svg { flex-shrink: 0; }
+    svg {
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+  }
+
+  &--snowy &__meta-item,
+  &--foggy &__meta-item {
+    background: rgba(255, 255, 255, 0.42);
+    border-color: rgba(255, 255, 255, 0.55);
   }
 
   &__loading {
@@ -302,10 +396,11 @@ const builtinIcon = computed(() => {
     gap: $nk-spacing-sm;
     border-radius: $nk-radius-lg;
 
-    .nk-weather__icon-wrap { width: 40px; height: 40px; }
+    .nk-weather__icon-wrap { width: 42px; height: 42px; padding: 5px; }
     .nk-weather__temp { font-size: 26px; }
     .nk-weather__desc { font-size: $nk-font-size-sm; }
-    .nk-weather__meta { gap: $nk-spacing-sm; padding-top: $nk-spacing-sm; font-size: 11px; }
+    .nk-weather__meta { gap: 4px; padding-top: $nk-spacing-sm; }
+    .nk-weather__meta-item { padding: 3px 7px; font-size: 11px; }
     .nk-weather__header { font-size: 11px; }
   }
 
@@ -314,14 +409,33 @@ const builtinIcon = computed(() => {
     gap: $nk-spacing-lg;
     border-radius: 20px;
 
-    .nk-weather__icon-wrap { width: 72px; height: 72px; }
+    .nk-weather__icon-wrap { width: 76px; height: 76px; padding: 10px; }
     .nk-weather__temp { font-size: 48px; }
     .nk-weather__desc { font-size: $nk-font-size-lg; }
+    .nk-weather__meta-item { padding: 5px 10px; font-size: $nk-font-size-sm; }
   }
 }
 
 @keyframes nk-weather-pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.5; }
+}
+
+@keyframes nk-weather-float {
+  from { transform: translateY(1px); }
+  to { transform: translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nk-weather,
+  .nk-weather:hover {
+    transition: none;
+    transform: none;
+  }
+
+  .nk-weather__icon-svg :deep(svg),
+  .nk-weather__skeleton {
+    animation: none;
+  }
 }
 </style>

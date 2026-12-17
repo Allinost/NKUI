@@ -104,6 +104,8 @@ export default defineConfig({
             { text: 'Timeline 时间线', link: '/components/timeline' },
             { text: 'CommandPalette 命令面板', link: '/components/command-palette' },
             { text: 'ThemeCustomizer 主题定制', link: '/components/theme-customizer' },
+            { text: 'Sidebar 侧边栏', link: '/components/sidebar' },
+            { text: 'Navbar 导航栏', link: '/components/navbar' },
           ],
         },
         {
@@ -151,6 +153,7 @@ export default defineConfig({
           text: '反馈组件',
           items: [
             { text: 'Dialog 对话框', link: '/components/dialog' },
+            { text: 'Modal 高级弹窗', link: '/components/modal' },
             { text: 'Drawer 抽屉', link: '/components/drawer' },
             { text: 'Toast 消息提示', link: '/components/toast' },
             { text: 'Tooltip 文字提示', link: '/components/tooltip' },

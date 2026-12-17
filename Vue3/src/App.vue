@@ -36,15 +36,15 @@
           <span class="app-hero__eyebrow"><span class="app-hero__dot" /> Vue 3 Component System</span>
           <h1>构建统一、精致的企业级界面</h1>
           <p>
-            NKUI 提供 59 个开箱即用的 Vue3 组件，内置双主题与运行时主题定制、响应式布局、完整表单校验与无障碍交互，
-            从基础控件到数据看板与页面模板一应俱全。
+            NKUI 提供 63 个开箱即用的 Vue3 组件，内置双主题与运行时主题定制、响应式布局、完整表单校验与无障碍交互，
+            从基础控件到数据看板与高级布局模板一应俱全。
           </p>
           <div class="app-hero__actions">
             <Button size="lg" @click="commandOpen = true">打开命令面板</Button>
             <Button size="lg" variant="outline" @click="themePanelOpen = true">主题定制</Button>
           </div>
           <div class="app-hero__stats">
-            <div class="app-hero__stat"><strong>59</strong><span>导出组件</span></div>
+            <div class="app-hero__stat"><strong>63</strong><span>导出组件</span></div>
             <div class="app-hero__stat"><strong>2</strong><span>外观模式 + 任意主题色</span></div>
             <div class="app-hero__stat"><strong>6</strong><span>响应式断点</span></div>
             <div class="app-hero__stat"><strong>⌘K</strong><span>全局命令检索</span></div>
@@ -117,6 +117,62 @@
                 </p>
               </div>
               <Button @click="commandOpen = true">打开命令面板</Button>
+            </div>
+          </section>
+
+          <!-- Sidebar & Navbar -->
+          <section class="demo-section">
+            <h2>Sidebar & Navbar <Tag type="accent">高级布局</Tag></h2>
+            <p class="demo-section__lead">可用于中后台系统的侧边栏与顶部导航栏，支持分组、子菜单、徽标、折叠与移动端自适应菜单。</p>
+            <div class="layout-demo">
+              <div class="layout-demo__sidebar">
+                <Sidebar
+                  v-model="sidebarActive"
+                  v-model:collapsed="sidebarCollapsed"
+                  :items="sidebarItems"
+                  :logo="nkuiHero"
+                  title="NKUI Admin"
+                  width="min(240px, 100%)"
+                >
+                  <template #footer="{ collapsed }">
+                    <div class="sidebar-profile">
+                      <Avatar text="NK" size="sm" status="online" />
+                      <div v-if="!collapsed" class="sidebar-profile__info">
+                        <span class="sidebar-profile__name">NKUI Admin</span>
+                        <span class="sidebar-profile__role">超级管理员</span>
+                      </div>
+                    </div>
+                  </template>
+                </Sidebar>
+              </div>
+              <div class="layout-demo__main">
+                <Navbar
+                  v-model="navbarActive"
+                  :items="navbarItems"
+                  :logo="nkuiHero"
+                  title="NKUI Console"
+                >
+                  <template #actions>
+                    <Button size="sm" variant="outline">文档</Button>
+                    <Avatar text="A" size="sm" status="online" ring />
+                  </template>
+                </Navbar>
+                <div class="layout-demo__canvas">
+                  <div class="layout-demo__canvas-head">
+                    <div>
+                      <span class="layout-demo__eyebrow">当前选中</span>
+                      <strong>{{ sidebarCurrentLabel }} / {{ navbarCurrentLabel }}</strong>
+                    </div>
+                    <Tag type="success" variant="light">运行正常</Tag>
+                  </div>
+                  <div class="layout-demo__cards">
+                    <div class="layout-demo__skeleton-card" />
+                    <div class="layout-demo__skeleton-card" />
+                    <div class="layout-demo__skeleton-card" />
+                  </div>
+                  <p class="layout-demo__hint">侧边栏点击折叠按钮可切换图标模式；导航栏在 ≤820px 自动切换为汉堡菜单。</p>
+                </div>
+              </div>
             </div>
           </section>
 
@@ -256,13 +312,17 @@
 
     <!-- Avatar -->
     <section class="demo-section">
-      <h2>Avatar</h2>
-      <Space wrap>
-        <Avatar text="张" />
-        <Avatar text="李" size="lg" />
-        <Avatar icon="user" size="xl" />
-        <Avatar variant="square" text="NK" />
+      <h2>Avatar <Tag>渐变头像 / 状态点</Tag></h2>
+      <Space wrap align="center">
+        <Avatar text="张" size="xs" />
+        <Avatar text="李" size="sm" status="online" />
+        <Avatar text="王" size="md" status="busy" ring />
+        <Avatar text="赵" size="lg" status="away" />
+        <Avatar icon="user" size="xl" status="online" />
+        <Avatar variant="square" text="NK" size="md" />
+        <Avatar variant="square" text="UI" size="lg" ring />
       </Space>
+      <p class="demo-hint" style="margin-top: 12px">支持根据文字/名称自动分配主题色、在线/离开/忙碌状态点与描边光环。</p>
     </section>
 
     <!-- Card -->
@@ -452,11 +512,25 @@
 
     <!-- Dialog -->
     <section class="demo-section">
-      <h2>Dialog</h2>
-      <Button @click="dlgOpen = true">Open Dialog</Button>
+      <h2>Dialog & Modal <Tag type="accent">高级弹窗</Tag></h2>
+      <Space wrap>
+        <Button @click="dlgOpen = true">打开 Dialog</Button>
+        <Button type="danger" variant="outline" @click="modalOpen = true">高级确认弹窗</Button>
+      </Space>
       <Dialog v-model:visible="dlgOpen" title="确认操作">
         <p>确定要执行此操作吗？</p>
       </Dialog>
+      <Modal
+        v-model="modalOpen"
+        title="删除确认"
+        type="danger"
+        confirm-text="确认删除"
+        :before-confirm="onBeforeModalConfirm"
+        @confirm="onModalConfirm"
+      >
+        <p>确定要删除该配置吗？此操作不可恢复。</p>
+        <p>确认后将同步移除关联的权限规则与缓存数据。</p>
+      </Modal>
     </section>
 
     <!-- Drawer -->
@@ -475,12 +549,15 @@
 
     <!-- Toast / Message -->
     <section class="demo-section">
-      <h2>Toast & Message</h2>
+      <h2>Toast & Message <Tag>增强提示</Tag></h2>
       <Space wrap>
         <Button @click="showMsg('info')">Info</Button>
         <Button type="success" @click="showMsg('success')">Success</Button>
         <Button type="warning" @click="showMsg('warning')">Warning</Button>
         <Button type="danger" @click="showMsg('error')">Error</Button>
+        <Button variant="outline" @click="showAdvancedToast">带操作 + 进度</Button>
+        <Button variant="outline" @click="showLoadingToast">Loading Toast</Button>
+        <Button variant="outline" @click="showBottomToast">底部 Toast</Button>
       </Space>
     </section>
 
@@ -841,6 +918,9 @@ import {
   NkTimeline as Timeline,
   NkCommandPalette as CommandPalette,
   NkThemeCustomizer as ThemeCustomizer,
+  NkSidebar as Sidebar,
+  NkNavbar as Navbar,
+  NkModal as Modal,
   NKMessage,
 } from './components'
 
@@ -915,8 +995,78 @@ const activeNav = ref('home')
 const activeTab = ref('home')
 const fixedTabVisible = ref(false)
 const dlgOpen = ref(false)
+const modalOpen = ref(false)
 const drVisible = ref(false)
 const drDir = ref<'left' | 'right' | 'top' | 'bottom'>('right')
+
+const sidebarCollapsed = ref(false)
+const sidebarActive = ref<string | number>('dashboard')
+const navbarActive = ref<string | number>('overview')
+const sidebarItems = [
+  { key: 'dashboard', label: '工作台', icon: 'home', group: '概览' },
+  { key: 'analytics', label: '数据分析', icon: 'chart', group: '概览', badge: 'NEW' },
+  {
+    key: 'users',
+    label: '用户管理',
+    icon: 'user',
+    group: '业务管理',
+    children: [
+      { key: 'users-list', label: '用户列表' },
+      { key: 'users-role', label: '角色权限' },
+    ],
+  },
+  {
+    key: 'products',
+    label: '商品管理',
+    icon: 'box',
+    group: '业务管理',
+    children: [
+      { key: 'products-list', label: '商品列表' },
+      { key: 'products-category', label: '分类管理' },
+    ],
+  },
+  { key: 'orders', label: '订单中心', icon: 'layers', group: '业务管理', badge: 12 },
+  { key: 'settings', label: '系统设置', icon: 'settings', group: '系统' },
+]
+const navbarItems = [
+  { key: 'overview', label: '概览', icon: 'home' },
+  {
+    key: 'components',
+    label: '组件',
+    icon: 'grid',
+    children: [
+      { key: 'advanced', label: '高级组件', icon: 'star', description: '数据看板与流程组件' },
+      { key: 'data', label: '表单与表格', icon: 'layers', description: 'Form / Table 页面模板' },
+      { key: 'theme', label: '主题定制', icon: 'settings', description: '品牌色、渐变与效果' },
+    ],
+  },
+  { key: 'resources', label: '资源', icon: 'file', badge: 3 },
+  { key: 'about', label: '关于', icon: 'info' },
+]
+
+function findItemLabel(items: any[], key: string | number): string {
+  for (const item of items) {
+    if (item.key === key) return item.label
+    if (item.children?.length) {
+      const found = findItemLabel(item.children, key)
+      if (found) return found
+    }
+  }
+  return ''
+}
+
+const sidebarCurrentLabel = computed(() => findItemLabel(sidebarItems, sidebarActive.value) || '工作台')
+const navbarCurrentLabel = computed(() => findItemLabel(navbarItems, navbarActive.value) || '概览')
+
+function onBeforeModalConfirm() {
+  return new Promise<boolean>((resolve) => {
+    setTimeout(() => resolve(true), 900)
+  })
+}
+
+function onModalConfirm() {
+  NKMessage.success('配置已删除')
+}
 
 const toolbarKeyword = ref('')
 const toolbarRole = ref('')
@@ -1012,6 +1162,36 @@ function openDrawer(dir: string) {
 function showMsg(type: string) {
   const fn = (NKMessage as any)[type]
   if (fn) fn(`这是一条 ${type} 消息`)
+}
+
+function showAdvancedToast() {
+  NKMessage.success({
+    title: '更新完成',
+    content: '组件库已更新到最新版本',
+    position: 'top-right',
+    duration: 5000,
+    closable: true,
+    showProgress: true,
+    actionText: '撤销',
+    onAction: () => NKMessage.info('已撤销本次操作'),
+  })
+}
+
+let loadingToastClose: (() => void) | null = null
+
+function showLoadingToast() {
+  if (loadingToastClose) loadingToastClose()
+  const close = NKMessage.loading({ content: '正在保存配置...', position: 'top-right', duration: 0 })
+  loadingToastClose = close
+  setTimeout(() => {
+    close()
+    if (loadingToastClose === close) loadingToastClose = null
+    NKMessage.success({ content: '保存成功', position: 'top-right' })
+  }, 1600)
+}
+
+function showBottomToast() {
+  NKMessage.info({ content: '这是一条底部提示消息', position: 'bottom', showProgress: true, duration: 3000 })
 }
 
 const listData = [
@@ -1151,7 +1331,7 @@ const categoryIcon: Record<string, string> = {
 }
 
 const navCategoryRules: { name: string; match: RegExp }[] = [
-  { name: '高级组件', match: /^高级组件/ },
+  { name: '高级组件', match: /^(高级组件|Sidebar)/ },
   { name: '页面模板', match: /^(Form|PageHeader)/ },
   { name: '基础组件', match: /^(Button|Input|Textarea|Tag|Badge|Switch|Checkbox|Radio|Select|Avatar|Card|Divider|Grid|Progress|Skeleton|Empty)/ },
   { name: '数据与导航', match: /^(Table|List|Tabs|Pagination|Breadcrumb|Calendar)/ },
@@ -1891,6 +2071,127 @@ onBeforeUnmount(() => {
     font-family: $nk-font-family-mono;
     font-size: 10px;
     line-height: 1;
+  }
+}
+
+.layout-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+  min-height: 360px;
+
+  &__sidebar {
+    display: flex;
+    min-width: 0;
+
+    .nk-sidebar {
+      min-height: 360px;
+    }
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  &__canvas {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+    border: 1px dashed color-mix(in srgb, $nk-color-neutral-300 75%, transparent);
+    border-radius: $nk-radius-xl;
+    background:
+      radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, $nk-color-primary-500 7%, transparent), transparent 55%),
+      color-mix(in srgb, $nk-color-neutral-50 65%, $nk-color-neutral-0);
+  }
+
+  &__canvas-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    strong {
+      display: block;
+      margin-top: 2px;
+      font-size: $nk-font-size-base;
+      color: $nk-color-neutral-900;
+    }
+  }
+
+  &__eyebrow {
+    font-size: $nk-font-size-xs;
+    color: $nk-color-neutral-400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  &__cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  &__skeleton-card {
+    height: 72px;
+    border-radius: $nk-radius-lg;
+    border: 1px solid color-mix(in srgb, $nk-color-neutral-200 75%, transparent);
+    background: linear-gradient(120deg, $nk-color-neutral-50 30%, $nk-color-neutral-100 50%, $nk-color-neutral-50 70%);
+    background-size: 200% 100%;
+  }
+
+  &__hint {
+    margin: auto 0 0;
+    font-size: $nk-font-size-xs;
+    color: $nk-color-neutral-500;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 820px) {
+    grid-template-columns: minmax(0, 1fr);
+
+    &__sidebar .nk-sidebar {
+      min-height: auto;
+    }
+
+    &__cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+.sidebar-profile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.3;
+  }
+
+  &__name {
+    font-size: $nk-font-size-xs;
+    font-weight: $nk-font-weight-semibold;
+    color: $nk-color-neutral-800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__role {
+    font-size: 10px;
+    color: $nk-color-neutral-400;
+    white-space: nowrap;
   }
 }
 

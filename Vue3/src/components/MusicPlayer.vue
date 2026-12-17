@@ -1,13 +1,18 @@
 <template>
   <div
     class="nk-music-player"
-    :class="[`nk-music-player--${size}`]"
+    :class="[`nk-music-player--${size}`, { 'nk-music-player--playing': playing }]"
   >
     <div class="nk-music-player__body" @click="togglePlay">
       <div class="nk-music-player__cover" v-if="cover || size !== 'sm'">
         <img v-if="cover" :src="cover" :alt="title" class="nk-music-player__cover-img" />
         <div v-else class="nk-music-player__cover-placeholder">
-          <svg viewBox="0 0 16 16" width="24" height="24"><path d="M6 13c0 1.105-1.12 2-2.5 2S1 14.105 1 13c0-1.104 1.12-2 2.5-2s2.5.896 2.5 2zm9-10v7c0 1.105-1.12 2-2.5 2S10 11.105 10 10c0-1.104 1.12-2 2.5-2s2.5.896 2.5 2V5.372L6 6.8v5.028C6 12.933 4.88 14 3.5 14S1 12.933 1 11.5C1 10.067 2.12 9 3.5 9s2.5 1.067 2.5 2.5V3.799a.5.5 0 0 1 .425-.492l8-1.466A.5.5 0 0 1 15 2.33z" fill="currentColor"/></svg>
+          <span v-if="!playing" class="nk-music-player__note">
+            <svg viewBox="0 0 16 16" width="24" height="24"><path d="M6 13c0 1.105-1.12 2-2.5 2S1 14.105 1 13c0-1.104 1.12-2 2.5-2s2.5.896 2.5 2zm9-10v7c0 1.105-1.12 2-2.5 2S10 11.105 10 10c0-1.104 1.12-2 2.5-2s2.5.896 2.5 2V5.372L6 6.8v5.028C6 12.933 4.88 14 3.5 14S1 12.933 1 11.5C1 10.067 2.12 9 3.5 9s2.5 1.067 2.5 2.5V3.799a.5.5 0 0 1 .425-.492l8-1.466A.5.5 0 0 1 15 2.33z" fill="currentColor"/></svg>
+          </span>
+          <span v-else class="nk-music-player__equalizer" aria-hidden="true">
+            <i /><i /><i /><i />
+          </span>
         </div>
       </div>
       <div class="nk-music-player__info">
@@ -37,16 +42,19 @@
         :min="0"
         :max="resolvedDuration"
         :value="currentTime"
+        :style="{ '--nk-progress': `${progressPercent}%` }"
         @input="seek"
         step="0.1"
       />
-      <div class="nk-music-player__bar">
+      <div v-else class="nk-music-player__bar">
         <div class="nk-music-player__bar-fill" :style="{ width: progressPercent + '%' }" />
       </div>
     </div>
     <audio
       ref="audioRef"
       :src="src"
+      :loop="loop"
+      :autoplay="autoplay"
       @timeupdate="onTimeUpdate"
       @loadedmetadata="onLoaded"
       @ended="onEnded"
@@ -172,33 +180,45 @@ watch(() => props.src, () => {
 
 <style lang="scss" scoped>
 .nk-music-player {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  background: $nk-color-neutral-0;
-  border: 1px solid $nk-color-neutral-200;
-  border-radius: $nk-radius-lg;
+  border: 1px solid color-mix(in srgb, $nk-color-neutral-300 55%, transparent);
+  border-radius: $nk-radius-xl;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, $nk-color-primary-500 12%, transparent), transparent 55%),
+    $nk-color-neutral-0;
+  box-shadow: 0 1px 2px color-mix(in srgb, #0f172a 4%, transparent);
   overflow: hidden;
-  transition: box-shadow $nk-duration-fast $nk-easing-ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 
   &:hover {
-    box-shadow: $nk-shadow-sm;
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, $nk-color-primary-500 22%, $nk-color-neutral-300);
+    box-shadow: $nk-shadow-lg;
+  }
+
+  &--playing {
+    border-color: color-mix(in srgb, $nk-color-primary-500 28%, $nk-color-neutral-300);
   }
 
   &__body {
     display: flex;
     align-items: center;
-    gap: $nk-spacing-md;
-    padding: $nk-spacing-md;
+    gap: 14px;
+    padding: 14px 16px;
     cursor: pointer;
   }
 
   &__cover {
+    position: relative;
     flex-shrink: 0;
-    width: 48px;
-    height: 48px;
-    border-radius: $nk-radius-sm;
+    width: 52px;
+    height: 52px;
+    border-radius: $nk-radius-lg;
     overflow: hidden;
+    box-shadow: 0 6px 16px color-mix(in srgb, #0f172a 18%, transparent);
   }
 
   &__cover-img {
@@ -206,16 +226,60 @@ watch(() => props.src, () => {
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: transform 0.5s ease;
+
+    .nk-music-player--playing & {
+      transform: scale(1.06);
+    }
   }
 
   &__cover-placeholder {
-    width: 100%;
-    height: 100%;
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: $nk-color-primary-100;
-    color: $nk-color-primary-500;
+    width: 100%;
+    height: 100%;
+    background: $nk-fill-primary;
+    color: $nk-color-on-primary;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.34), transparent 52%);
+      pointer-events: none;
+    }
+  }
+
+  &__note {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+  }
+
+  &__equalizer {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2.5px;
+    height: 18px;
+
+    i {
+      display: block;
+      width: 3px;
+      border-radius: $nk-radius-full;
+      background: currentColor;
+      animation: nk-music-eq 0.7s ease-in-out infinite alternate;
+
+      &:nth-child(1) { height: 8px; animation-delay: -0.2s; }
+      &:nth-child(2) { height: 15px; animation-delay: -0.5s; }
+      &:nth-child(3) { height: 10px; animation-delay: -0.1s; }
+      &:nth-child(4) { height: 17px; animation-delay: -0.35s; }
+    }
   }
 
   &__info {
@@ -225,7 +289,8 @@ watch(() => props.src, () => {
 
   &__title {
     font-size: $nk-font-size-base;
-    font-weight: $nk-font-weight-medium;
+    font-weight: $nk-font-weight-semibold;
+    letter-spacing: -0.01em;
     color: $nk-color-neutral-900;
     white-space: nowrap;
     overflow: hidden;
@@ -233,6 +298,7 @@ watch(() => props.src, () => {
   }
 
   &__artist {
+    margin-top: 1px;
     font-size: $nk-font-size-sm;
     color: $nk-color-neutral-500;
     white-space: nowrap;
@@ -241,9 +307,11 @@ watch(() => props.src, () => {
   }
 
   &__time {
+    margin-top: 4px;
     font-size: $nk-font-size-xs;
     color: $nk-color-neutral-400;
-    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
   }
 
   &__controls {
@@ -262,13 +330,23 @@ watch(() => props.src, () => {
     border: none;
     border-radius: $nk-radius-full;
     background: transparent;
-    color: $nk-color-neutral-700;
+    color: $nk-color-neutral-500;
     cursor: pointer;
-    transition: background $nk-duration-fast $nk-easing-ease, color $nk-duration-fast $nk-easing-ease;
+    transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease;
 
     &:hover:not(:disabled) {
       background: $nk-color-neutral-100;
       color: $nk-color-primary-500;
+      transform: scale(1.05);
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    &:focus-visible {
+      outline: 2px solid $nk-color-primary-500;
+      outline-offset: 1px;
     }
 
     &:disabled {
@@ -277,65 +355,122 @@ watch(() => props.src, () => {
     }
 
     &--play {
-      width: 36px;
-      height: 36px;
-      background: $nk-color-primary-500;
-      color: #fff;
+      width: 38px;
+      height: 38px;
+      background: $nk-fill-primary;
+      color: $nk-color-on-primary;
+      box-shadow: 0 6px 16px color-mix(in srgb, $nk-color-primary-500 34%, transparent);
 
       &:hover:not(:disabled) {
-        background: $nk-color-primary-600;
-        color: #fff;
+        background: $nk-fill-primary;
+        color: $nk-color-on-primary;
+        filter: brightness(1.06);
+        transform: scale(1.06);
       }
     }
   }
 
   &__progress {
-    padding: 0 $nk-spacing-md $nk-spacing-sm;
+    padding: 0 16px 14px;
   }
 
   &__slider {
     width: 100%;
-    height: 4px;
+    height: 18px;
+    margin: 0;
     -webkit-appearance: none;
     appearance: none;
-    background: $nk-color-neutral-200;
-    border-radius: 2px;
-    outline: none;
+    background: transparent;
     cursor: pointer;
+    outline: none;
+
+    &::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: $nk-radius-full;
+      background: linear-gradient(
+        to right,
+        var(--nk-color-primary-500) 0%,
+        var(--nk-color-primary-500) var(--nk-progress, 0%),
+        $nk-color-neutral-200 var(--nk-progress, 0%),
+        $nk-color-neutral-200 100%
+      );
+    }
 
     &::-webkit-slider-thumb {
       -webkit-appearance: none;
       width: 12px;
       height: 12px;
+      margin-top: -4px;
+      border-radius: $nk-radius-full;
+      background: $nk-color-neutral-0;
+      border: 2px solid $nk-color-primary-500;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+      transition: transform 0.15s ease;
+    }
+
+    &:hover::-webkit-slider-thumb {
+      transform: scale(1.15);
+    }
+
+    &::-moz-range-track {
+      height: 4px;
+      border-radius: $nk-radius-full;
+      background: $nk-color-neutral-200;
+    }
+
+    &::-moz-range-progress {
+      height: 4px;
       border-radius: $nk-radius-full;
       background: $nk-color-primary-500;
-      border: 2px solid #fff;
-      box-shadow: $nk-shadow-sm;
+    }
+
+    &::-moz-range-thumb {
+      width: 10px;
+      height: 10px;
+      border-radius: $nk-radius-full;
+      background: $nk-color-neutral-0;
+      border: 2px solid $nk-color-primary-500;
+    }
+
+    &:focus-visible {
+      outline: 2px solid color-mix(in srgb, $nk-color-primary-500 40%, transparent);
+      outline-offset: 2px;
+      border-radius: $nk-radius-full;
     }
   }
 
   &__bar {
     display: none;
+    height: 3px;
+    border-radius: $nk-radius-full;
+    background: $nk-color-neutral-200;
+    overflow: hidden;
+  }
+
+  &__bar-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--nk-color-primary-500), var(--nk-color-accent));
+    transition: width 0.2s linear;
   }
 
   &--sm &__body {
-    padding: $nk-spacing-sm;
-    gap: $nk-spacing-sm;
+    padding: 10px;
+    gap: 10px;
   }
 
   &--sm &__cover {
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
+    border-radius: $nk-radius-md;
   }
 
   &--sm &__title {
     font-size: $nk-font-size-sm;
+    font-weight: $nk-font-weight-medium;
   }
 
-  &--sm &__artist {
-    display: none;
-  }
-
+  &--sm &__artist,
   &--sm &__time {
     display: none;
   }
@@ -351,18 +486,22 @@ watch(() => props.src, () => {
   }
 
   &--sm &__progress {
-    display: none;
+    padding: 0 10px 10px;
+  }
+
+  &--sm &__bar {
+    display: block;
   }
 
   &--lg &__body {
-    padding: $nk-spacing-lg;
-    gap: $nk-spacing-lg;
+    padding: 20px;
+    gap: 18px;
   }
 
   &--lg &__cover {
-    width: 64px;
-    height: 64px;
-    border-radius: $nk-radius-md;
+    width: 68px;
+    height: 68px;
+    border-radius: $nk-radius-xl;
   }
 
   &--lg &__title {
@@ -374,7 +513,7 @@ watch(() => props.src, () => {
   }
 
   &--lg &__controls {
-    gap: $nk-spacing-sm;
+    gap: 6px;
   }
 
   &--lg &__btn {
@@ -388,7 +527,29 @@ watch(() => props.src, () => {
   }
 
   &--lg &__progress {
-    padding: 0 $nk-spacing-lg $nk-spacing-md;
+    padding: 0 20px 18px;
+  }
+}
+
+@keyframes nk-music-eq {
+  from { transform: scaleY(0.45); }
+  to { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nk-music-player,
+  .nk-music-player__cover-img,
+  .nk-music-player__btn,
+  .nk-music-player__bar-fill {
+    transition: none;
+  }
+
+  .nk-music-player:hover {
+    transform: none;
+  }
+
+  .nk-music-player__equalizer i {
+    animation: none;
   }
 }
 </style>

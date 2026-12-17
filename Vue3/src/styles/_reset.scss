@@ -16,4 +16,68 @@ html {
   background-color: $nk-color-neutral-0;
   -webkit-font-smoothing: antialiased;
   transition: color 0.3s, background-color 0.3s;
+  color-scheme: light;
+}
+
+html[data-theme='dark'],
+html.dark {
+  color-scheme: dark;
+}
+
+/* Global scrollbar styling — theme aware */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--nk-scrollbar-thumb) var(--nk-scrollbar-track);
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--nk-scrollbar-track);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--nk-scrollbar-thumb);
+  border: 2px solid transparent;
+  border-radius: $nk-radius-full;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--nk-scrollbar-thumb-hover);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--nk-color-primary-500) 30%, transparent);
+  color: inherit;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+select option {
+  background-color: $nk-color-neutral-0;
+  color: $nk-color-neutral-900;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
 }

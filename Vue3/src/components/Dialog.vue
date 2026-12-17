@@ -37,7 +37,7 @@
           </div>
           <div v-if="!$slots.footer" class="nk-dialog__footer">
             <nk-button v-if="cancelText" variant="outline" size="md" @click="onCancel">{{ cancelText }}</nk-button>
-            <nk-button :loading="loading" size="md" @click="onConfirm">{{ confirmText }}</nk-button>
+            <nk-button :type="confirmType" :loading="loading" size="md" @click="onConfirm">{{ confirmText }}</nk-button>
           </div>
           <div v-else class="nk-dialog__footer">
             <slot name="footer" />
@@ -65,6 +65,7 @@ const props = withDefaults(defineProps<{
   closeOnEsc?: boolean
   confirmText?: string
   cancelText?: string
+  confirmType?: 'primary' | 'success' | 'warning' | 'danger' | 'neutral' | 'accent'
   loading?: boolean
   size?: 'sm' | 'md' | 'lg'
 }>(), {
@@ -75,6 +76,7 @@ const props = withDefaults(defineProps<{
   closeOnEsc: true,
   confirmText: '确认',
   cancelText: '取消',
+  confirmType: 'primary',
   loading: false,
   size: 'md',
 })

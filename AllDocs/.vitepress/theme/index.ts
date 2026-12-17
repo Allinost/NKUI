@@ -71,6 +71,9 @@ import NkSteps from '../../../Vue3/src/components/Steps.vue'
 import NkTimeline from '../../../Vue3/src/components/Timeline.vue'
 import NkCommandPalette from '../../../Vue3/src/components/CommandPalette.vue'
 import NkThemeCustomizer from '../../../Vue3/src/components/ThemeCustomizer.vue'
+import NkSidebar from '../../../Vue3/src/components/Sidebar.vue'
+import NkNavbar from '../../../Vue3/src/components/Navbar.vue'
+import NkModal from '../../../Vue3/src/components/Modal.vue'
 import { addIcon } from '../../../Vue3/src/utils/icon-registry'
 import { NKMessage, showToast } from '../../../Vue3/src/utils/message'
 import '../../../Vue3/src/styles/_theme.css'
@@ -104,6 +107,8 @@ const icons: Record<string, string> = {
   box: '<svg viewBox="0 0 16 16"><path d="M8 1l6 3v8l-6 3-6-3V4l6-3zm0 1.7L3.7 4.6 8 6.5l4.3-1.9L8 2.7zM3 5.6v5.6l4 2V7.6l-4-2zm10 0-4 2v5.6l4-2V5.6z"/></svg>',
   image: '<svg viewBox="0 0 16 16"><path d="M2 3h12v10H2V3zm1.5 1.5v7h9v-7h-9zm1.5 1h2v2H5V5.5zm3 3.5l1.5-2 1.5 2 1.5-1 1 1.5H5l2.5-2.5z"/></svg>',
   link: '<svg viewBox="0 0 16 16"><path d="M6.5 3A3.5 3.5 0 0 0 3 6.5c0 .6.2 1.2.4 1.7l1.1-1.1a2 2 0 0 1-.5-1.3A2.5 2.5 0 0 1 6.5 4H8V3H6.5zm3 0H8v1h1.5A2.5 2.5 0 0 1 12 6.5c0 .5-.2 1-.5 1.3l1.1 1.1c.3-.5.4-1.1.4-1.7A3.5 3.5 0 0 0 9.5 3zM5 7l-1 1 2 2 1-1-2-2zm4 0-2 2 1 1 2-2-1-1zm-3 3-1 1 1 1 1-1-1-1z"/></svg>',
+  settings: '<svg viewBox="0 0 16 16"><path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM8 7a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/><path d="M6.8 1h2.4l.4 1.6 1.2.7 1.6-.5 1.2 2.1-1.2 1.2v1.4l1.2 1.2-1.2 2.1-1.6-.5-1.2.7-.4 1.6H6.8l-.4-1.6-1.2-.7-1.6.5-1.2-2.1 1.2-1.2V5.3L2.4 4.1 3.6 2l1.6.5 1.2-.7L6.8 1z"/></svg>',
+  menu: '<svg viewBox="0 0 16 16"><path d="M2 3.5h12v1.5H2zM2 7.25h12v1.5H2zM2 11h12v1.5H2z"/></svg>',
 }
 Object.entries(icons).forEach(([name, svg]) => addIcon(name, svg))
 
@@ -135,6 +140,7 @@ export default {
       [NkStatisticCard, 'StatisticCard'], [NkSteps, 'Steps'],
       [NkTimeline, 'Timeline'], [NkCommandPalette, 'CommandPalette'],
       [NkThemeCustomizer, 'ThemeCustomizer'],
+      [NkSidebar, 'Sidebar'], [NkNavbar, 'Navbar'], [NkModal, 'Modal'],
     ]
     componentMap.forEach(([comp, name]) => app.component(name, comp))
     app.component('Demo', DemoBlock)

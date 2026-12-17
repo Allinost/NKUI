@@ -25,7 +25,7 @@ features:
     details: 从色彩、字体、间距到阴影，AllDesign 定义了一致的设计规范，所有平台共用同一套设计 Token。
   - icon: ⚡️
     title: Vue3 组件库
-    details: 基于 Vite + TypeScript + SCSS，已实现 59 个高质量组件，支持按需导入、类型完备与运行时主题定制。
+    details: 基于 Vite + TypeScript + SCSS，已实现 63 个高质量组件，支持按需导入、类型完备与运行时主题定制。
   - icon: 📱
     title: 微信小程序支持
     details: 原生小程序组件，4 文件结构（WXML/WXSS/JS/JSON），48 个组件已完成，全局注册即用。
